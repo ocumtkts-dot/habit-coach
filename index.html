@@ -1,0 +1,4077 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="HabitCoach">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+  <title>Habit & Multi-AI Coach - PC & iPhone クラウド同期対応</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M152 264l68 68 140-140' fill='none' stroke='%23ffffff' stroke-width='48' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: var(--safe-top);
+      overscroll-behavior-y: none;
+    }
+    @media (max-width: 1023px) {
+      body {
+        padding-bottom: calc(4.75rem + var(--safe-bottom));
+      }
+      /* Prevent iOS Safari auto-zoom on form inputs */
+      input, textarea, select {
+        font-size: 16px !important;
+      }
+    }
+    .bottom-nav-safe {
+      padding-bottom: var(--safe-bottom);
+    }
+    /* Custom subtle scrollbars for desktop */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes popScale {
+      0% { transform: scale(0.96); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popScale 0.2s ease-out forwards;
+    }
+    /* Compact mode override (simulated mobile window mode on desktop) */
+    body.compact-mode .desktop-sidebar {
+      display: none !important;
+    }
+    body.compact-mode .mobile-bottom-nav {
+      display: block !important;
+    }
+    body.compact-mode .main-workspace {
+      max-width: 560px !important;
+      margin: 0 auto !important;
+      padding-bottom: 5rem !important;
+    }
+    body.compact-mode .dashboard-grid {
+      grid-template-columns: 1fr !important;
+    }
+    body.compact-mode .habits-cards-grid {
+      grid-template-columns: 1fr !important;
+    }
+    kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col lg:flex-row selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ==================== LEFT SIDEBAR (Desktop Navigation) ==================== -->
+  <aside class="desktop-sidebar hidden lg:flex lg:flex-col lg:w-64 xl:w-72 bg-slate-900 text-slate-100 shrink-0 select-none border-r border-slate-800 h-screen sticky top-0">
+    <!-- App Brand -->
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-400 flex items-center justify-center text-white font-extrabold shadow-md text-lg">
+          ✓
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-none">Habit & AI Coach</h1>
+          <p class="text-[11px] text-slate-400 mt-1 font-medium">Desktop & iPhone Sync</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Add Button -->
+    <div class="p-4">
+      <button onclick="openHabitModal()" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.99] text-white font-bold text-xs flex items-center justify-between shadow-md transition">
+        <span class="flex items-center gap-2">
+          <span class="text-base leading-none">＋</span>
+          <span>新しい習慣を追加</span>
+        </span>
+        <kbd class="px-1.5 py-0.5 text-[10px] bg-indigo-700/80 text-indigo-100 rounded border border-indigo-400/30">N</kbd>
+      </button>
+    </div>
+
+    <!-- Main View Switcher -->
+    <nav class="px-3 space-y-1 flex-1 overflow-y-auto">
+      <div class="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">ワークスペース</div>
+      <button onclick="switchTab('dashboard')" id="side-btn-dashboard" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold transition bg-slate-800 text-white">
+        <span class="flex items-center gap-2.5">
+          <span class="text-base">🖥️</span>
+          <span>ダッシュボード（分割表示）</span>
+        </span>
+        <kbd class="text-[10px] text-slate-400">Alt+1</kbd>
+      </button>
+      <button onclick="switchTab('today')" id="side-btn-today" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/60 transition">
+        <span class="flex items-center gap-2.5">
+          <span class="text-base">☑️</span>
+          <span>今日の習慣（集中ビュー）</span>
+        </span>
+        <kbd class="text-[10px] text-slate-400">Alt+2</kbd>
+      </button>
+      <button onclick="switchTab('calendar')" id="side-btn-calendar" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/60 transition">
+        <span class="flex items-center gap-2.5">
+          <span class="text-base">📅</span>
+          <span>カレンダー＆履歴</span>
+        </span>
+        <kbd class="text-[10px] text-slate-400">Alt+3</kbd>
+      </button>
+      <button onclick="switchTab('ai')" id="side-btn-ai" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/60 transition">
+        <span class="flex items-center gap-2.5">
+          <span class="text-base">🤖</span>
+          <span>マルチAIコーチ分析</span>
+        </span>
+        <kbd class="text-[10px] text-slate-400">Alt+4</kbd>
+      </button>
+      <button onclick="switchTab('settings')" id="side-btn-settings" class="w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/60 transition">
+        <span class="flex items-center gap-2.5">
+          <span class="text-base">⚙️</span>
+          <span>設定・iPhoneクラウド同期</span>
+        </span>
+        <kbd class="text-[10px] text-slate-400">Alt+5</kbd>
+      </button>
+
+      <!-- Category Filter in Sidebar -->
+      <div class="pt-5 px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">カテゴリ絞り込み</div>
+      <div id="sidebar-category-list" class="space-y-1">
+        <!-- Populated by JS -->
+      </div>
+    </nav>
+
+    <!-- Cloud & Local Sync Status Box in Sidebar -->
+    <div class="p-3.5 m-3 rounded-2xl bg-slate-800/90 border border-slate-700/80 space-y-2.5">
+      <!-- Cloud Sync Status -->
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-1.5">
+          <span id="cloud-sync-dot-side" class="w-2 h-2 rounded-full bg-slate-500"></span>
+          <span class="text-[11px] font-bold text-slate-200">☁️ PC ⇔ iPhone 同期</span>
+        </div>
+        <span id="cloud-sync-badge-side" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">未設定</span>
+      </div>
+      <p id="cloud-sync-status-side" class="text-[11px] text-slate-400 truncate">設定タブからクラウド同期を構成可能</p>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button onclick="syncNowWithCloud()" class="py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-[11px] transition flex items-center justify-center gap-1">
+          <span>🔄</span>
+          <span>今すぐ同期</span>
+        </button>
+        <button onclick="openIphonePairingModal()" class="py-1.5 px-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold text-[11px] transition flex items-center justify-center gap-1">
+          <span>📱</span>
+          <span>iPhone連携</span>
+        </button>
+      </div>
+
+      <!-- Local File Auto-Save Status -->
+      <div class="pt-2 border-t border-slate-700/80 flex items-center justify-between">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span id="file-sync-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+          <span id="file-sync-filename" class="text-[10px] text-slate-400 truncate">PCファイル保存: 未設定</span>
+        </div>
+        <button onclick="connectLocalAutoSaveFile()" class="text-[10px] font-bold text-emerald-400 hover:underline shrink-0 ml-1">設定</button>
+      </div>
+    </div>
+
+    <!-- Bottom Utility Bar: Compact Mode & Keyboard Shortcuts -->
+    <div class="px-4 py-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+      <button onclick="toggleCompactMode()" class="hover:text-white flex items-center gap-1.5 transition" title="スマホ風のスリム表示に切り替え">
+        <span>📱</span>
+        <span>スリムモード切替</span>
+      </button>
+      <button onclick="openShortcutsModal()" class="hover:text-white flex items-center gap-1 transition" title="キーボードショートカット一覧">
+        <span>⌨️</span>
+        <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-[10px] border border-slate-700">?</kbd>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ==================== MAIN WORKSPACE AREA ==================== -->
+  <div class="flex-1 flex flex-col min-w-0 main-workspace">
+
+    <!-- Top Desktop / iPhone Responsive Header Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-2xs">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Left: View Title & Mobile Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-emerald-500 flex items-center justify-center text-white font-bold shadow-xs shrink-0">
+            ✓
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 id="top-bar-title" class="text-sm sm:text-base lg:text-lg font-extrabold text-slate-900 truncate">Habit & AI Coach</h2>
+              <span id="compact-mode-indicator" class="hidden px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700 shrink-0">📱 スリム</span>
+            </div>
+            <p id="top-bar-subtitle" class="text-[11px] text-slate-500 hidden md:block">PC・iPhone双方向クラウド同期＆キーボードショートカット（<kbd class="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">1</kbd>〜<kbd class="px-1 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px]">9</kbd>）対応</p>
+          </div>
+        </div>
+
+        <!-- Center/Right: Date Navigation, Cloud Sync Button & Quick Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5 ml-auto">
+          <!-- Date Switcher Pill (Desktop Header) -->
+          <div id="header-date-nav" class="hidden sm:flex items-center bg-slate-100 rounded-xl p-1 border border-slate-200/80">
+            <button onclick="shiftSelectedDate(-1)" class="w-8 h-8 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-slate-700 font-bold transition" title="前日 (← または H)">
+              ‹
+            </button>
+            <div class="px-2 text-center flex items-center gap-1.5">
+              <span id="selected-date-label" class="text-xs sm:text-sm font-bold text-slate-900 whitespace-nowrap"></span>
+              <span id="selected-date-badge" class="px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700">今日</span>
+              <button id="reset-today-btn" onclick="jumpToToday()" class="hidden text-[11px] text-indigo-600 font-bold hover:underline ml-1" title="今日に戻る (T)">
+                今日へ
+              </button>
+            </div>
+            <button onclick="shiftSelectedDate(1)" class="w-8 h-8 rounded-lg hover:bg-white hover:shadow-2xs flex items-center justify-center text-slate-700 font-bold transition" title="翌日 (→ または L)">
+              ›
+            </button>
+          </div>
+
+          <!-- 1-Tap Cloud Sync Status & Action Button (Visible on both iPhone & Desktop!) -->
+          <button onclick="handleHeaderSyncButtonClick()" id="header-cloud-sync-btn" class="min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 active:scale-95 text-xs font-bold text-slate-700 shadow-2xs transition flex items-center gap-1.5" title="クラウド同期を実行 / 設定">
+            <span id="header-cloud-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+            <span id="header-cloud-icon">☁️</span>
+            <span id="header-cloud-label" class="text-[11px] sm:text-xs">同期</span>
+          </button>
+
+          <!-- Compact Mode Toggle Button (Desktop only) -->
+          <button onclick="toggleCompactMode()" id="header-compact-btn" class="hidden lg:flex px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 shadow-2xs transition items-center gap-1" title="PCワイド表示 / スマホ風スリム表示を切り替え">
+            <span id="header-compact-icon">📱</span>
+            <span id="header-compact-text" class="hidden xl:inline">スリム表示</span>
+          </button>
+
+          <!-- Quick Add Habit Button -->
+          <button onclick="openHabitModal()" class="min-h-[38px] px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition">
+            <span class="text-sm leading-none">＋</span>
+            <span>習慣追加</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Pill Bar -->
+      <div id="category-filter-bar" class="max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2.5 pt-1">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </header>
+
+    <!-- ==================== CONTENT VIEWS CONTAINER ==================== -->
+    <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 lg:px-6 py-4 sm:py-5 flex-1">
+
+      <!-- Mobile-Only Date Switcher Bar (Shown on iPhone / Small Screens) -->
+      <div id="mobile-date-nav" class="sm:hidden mb-4 bg-white rounded-2xl p-2 border border-slate-200/90 shadow-2xs flex items-center justify-between">
+        <button onclick="shiftSelectedDate(-1)" class="min-w-[44px] min-h-[44px] rounded-xl hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-lg transition" aria-label="前日">
+          ‹
+        </button>
+        <div class="text-center flex flex-col items-center">
+          <div class="flex items-center gap-1.5">
+            <span id="mobile-selected-date-label" class="text-sm font-extrabold text-slate-900"></span>
+            <span id="mobile-selected-date-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700">今日</span>
+          </div>
+          <button id="mobile-reset-today-btn" onclick="jumpToToday()" class="hidden text-xs text-indigo-600 font-bold mt-0.5 underline">
+            今日に戻る
+          </button>
+        </div>
+        <button onclick="shiftSelectedDate(1)" class="min-w-[44px] min-h-[44px] rounded-xl hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center text-slate-600 font-bold text-lg transition" aria-label="翌日">
+          ›
+        </button>
+      </div>
+
+      <!-- ==================== VIEW 1: TODAY + CALENDAR MULTI-COLUMN (Dashboard & Today) ==================== -->
+      <section id="view-main-columns" class="space-y-5">
+        <div id="dashboard-grid-container" class="dashboard-grid grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+          <!-- LEFT / PRIMARY COLUMN: Today's Habits & Progress -->
+          <div id="primary-today-column" class="xl:col-span-7 space-y-4">
+            <!-- Daily Achievement Summary Card -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+              <div class="flex items-center justify-between mb-2.5">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">達成状況</span>
+                  <span id="today-filter-indicator" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700"></span>
+                </div>
+                <div class="text-right">
+                  <span id="today-progress-fraction" class="text-base sm:text-lg font-extrabold text-slate-900">0 / 0 完了</span>
+                  <span id="today-progress-percent" class="text-xs font-bold text-slate-500 ml-1">(0%)</span>
+                </div>
+              </div>
+
+              <!-- Stacked Progress Bar (Ideal + Minimum) -->
+              <div class="w-full h-3.5 bg-slate-100 rounded-full overflow-hidden flex p-0.5 gap-0.5">
+                <div id="progress-bar-ideal" class="h-full bg-emerald-500 rounded-l-full transition-all duration-300" style="width: 0%"></div>
+                <div id="progress-bar-min" class="h-full bg-teal-400 rounded-r-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+
+              <!-- Breakdown Badges -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-slate-100 text-xs">
+                <div class="flex items-center gap-3 sm:gap-4">
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span>
+                    ✨ 理想達成: <strong id="count-ideal" class="text-slate-900">0</strong>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                    <span class="w-2.5 h-2.5 rounded-full bg-teal-400 inline-block"></span>
+                    🌱 最低ライン: <strong id="count-min" class="text-slate-900">0</strong>
+                  </span>
+                </div>
+                <span class="text-[11px] text-slate-400">どちらでもストリーク継続🔥</span>
+              </div>
+            </div>
+
+            <!-- Scheduled Habit Cards Container -->
+            <div id="today-habits-list" class="habits-cards-grid grid grid-cols-1 gap-3.5">
+              <!-- Rendered dynamically -->
+            </div>
+
+            <!-- Rest Day Habits Collapsible Section -->
+            <div id="rest-day-habits-wrapper" class="hidden pt-1">
+              <button onclick="toggleRestDaySection()" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-200/70 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center justify-between transition">
+                <span id="rest-day-toggle-label">🛌 今日が休息日の習慣を表示 (0件)</span>
+                <span id="rest-day-toggle-icon">▼</span>
+              </button>
+              <div id="rest-day-habits-list" class="hidden space-y-3 mt-3"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT / SECONDARY COLUMN: Calendar & Quick Edit -->
+          <div id="secondary-calendar-column" class="xl:col-span-5 space-y-4">
+            <!-- Calendar Card -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+              <div class="flex items-center justify-between mb-3">
+                <button onclick="changeCalendarMonth(-1)" class="min-w-[42px] min-h-[42px] rounded-xl hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">
+                  ‹
+                </button>
+                <div class="text-center">
+                  <h2 id="calendar-month-title" class="text-base font-extrabold text-slate-900">2026年 11月</h2>
+                  <button onclick="resetCalendarToCurrentMonth()" class="text-[11px] text-indigo-600 font-bold hover:underline">今月・今日へ移動</button>
+                </div>
+                <button onclick="changeCalendarMonth(1)" class="min-w-[42px] min-h-[42px] rounded-xl hover:bg-slate-100 active:bg-slate-200 flex items-center justify-center text-slate-700 font-bold">
+                  ›
+                </button>
+              </div>
+
+              <!-- Weekday Headers -->
+              <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1.5">
+                <div class="text-rose-500">日</div>
+                <div>月</div>
+                <div>火</div>
+                <div>水</div>
+                <div>木</div>
+                <div>金</div>
+                <div class="text-sky-600">土</div>
+              </div>
+
+              <!-- Calendar Days Grid -->
+              <div id="calendar-grid" class="grid grid-cols-7 gap-1.5">
+                <!-- Populated by JS -->
+              </div>
+
+              <!-- Color Legend -->
+              <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-600">
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-600 inline-block"></span>すべて理想達成</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-teal-200 border border-teal-400 inline-block"></span>最低ライン含め完遂</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-300 inline-block"></span>一部達成</span>
+                <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-200 inline-block"></span>未達成</span>
+              </div>
+            </div>
+
+            <!-- Selected Date Details & Quick Edit -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-slate-100">
+                <div>
+                  <h3 id="calendar-detail-date" class="text-sm font-extrabold text-slate-900">日付を選択</h3>
+                  <p class="text-[11px] text-slate-500">タップして記録や一言メモを編集できます</p>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="clearSelectedDateLogs()" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition" title="選択中の日付の記録をすべて消去">
+                    🗑️ この日を消去
+                  </button>
+                  <button onclick="switchTab('ai')" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition">
+                    🤖 AI分析へ →
+                  </button>
+                </div>
+              </div>
+              <div id="calendar-detail-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 3: AI COACH (2-Column Desktop Layout) ==================== -->
+      <section id="view-ai" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Column: AI Settings & Prompt Preview -->
+          <div class="lg:col-span-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+            <div>
+              <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                <span>🤖</span>
+                <span>マルチAI 習慣フィードバック生成</span>
+              </h2>
+              <p class="text-xs text-slate-500 mt-1">
+                理想と最低ラインの達成比率や一言メモから、次の一手を分析します
+              </p>
+            </div>
+
+            <!-- Period & Category Filter Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">集計期間</label>
+                <select id="ai-period-select" onchange="updateAiPreviewStats()" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="7">直近 7日間（週間振り返り）</option>
+                  <option value="14">直近 14日間（2週間分析）</option>
+                  <option value="30">直近 30日間（月間振り返り）</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">対象カテゴリ</label>
+                <select id="ai-category-select" onchange="updateAiPreviewStats()" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="all">すべてのカテゴリ</option>
+                  <option value="study">📚 勉強</option>
+                  <option value="workout">💪 運動・筋トレ</option>
+                  <option value="music">🎺 趣味・楽器</option>
+                  <option value="life">🍳 生活・食事</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- AI Provider & Coach Style Row -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">使用するAIプロバイダー</label>
+                <select id="ai-provider-select" onchange="handleProviderChange()" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="gemini">Google Gemini</option>
+                  <option value="openai">OpenAI ChatGPT</option>
+                  <option value="claude">Anthropic Claude</option>
+                  <option value="custom">OpenAI互換カスタム (OpenRouter/Local等)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">コーチのトーン</label>
+                <select id="ai-tone-select" onchange="updateAiPreviewStats()" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="balanced">🤝 温かく論理的な伴走コーチ</option>
+                  <option value="analytical">📊 データ重視の冷静アナリスト</option>
+                  <option value="energetic">🔥 熱血ポジティブトレーナー</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Real-time Aggregated Stats Mini Card -->
+            <div id="ai-stats-preview" class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-xs space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+
+            <!-- Action Buttons: Direct API Execution & 1-Tap Prompt Copy -->
+            <div class="space-y-2.5 pt-1">
+              <button id="btn-run-ai" onclick="generateAiFeedback()" class="w-full min-h-[48px] px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-emerald-600 hover:from-indigo-700 hover:to-emerald-700 active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                <span>🤖</span>
+                <span id="btn-run-ai-label">AIで直接フィードバックを生成</span>
+              </button>
+
+              <button onclick="copyPromptToClipboard()" class="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-800 border border-slate-300 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-2xs transition">
+                <span>📋</span>
+                <span>分析用プロンプトをコピー（APIキー不要・アプリ貼付用）</span>
+              </button>
+            </div>
+
+            <!-- Prompt Preview Textarea -->
+            <div class="pt-2">
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">🔍 自動生成されたプロンプト全文（直接編集も可能）</label>
+              <textarea id="ai-prompt-preview-textarea" rows="8" class="w-full p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs text-slate-700 font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+          </div>
+
+          <!-- Right Column: AI Output Report Card -->
+          <div class="lg:col-span-6 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs min-h-[360px] flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+              <div class="flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-base">✨</span>
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-900">AIコーチからの分析レポート</h3>
+                  <p id="ai-response-meta" class="text-[11px] text-slate-400">生成ボタンを押すとここに分析結果が表示されます</p>
+                </div>
+              </div>
+              <button onclick="copyAiResultText()" class="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                結果をコピー
+              </button>
+            </div>
+            <div id="ai-response-body" class="text-sm text-slate-700 leading-relaxed space-y-3 flex-1">
+              <div class="h-64 flex flex-col items-center justify-center text-center text-slate-400 space-y-2">
+                <div class="text-3xl">📊</div>
+                <p class="text-xs font-semibold text-slate-500">まだレポートが生成されていません</p>
+                <p class="text-[11px] max-w-xs">APIキーを設定して直接生成するか、プロンプトをコピーしてお好みのAIアプリに貼り付けてください。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== VIEW 4: SETTINGS, CLOUD SYNC & LOCAL FILE SYNC ==================== -->
+      <section id="view-settings" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+          <!-- Left Column: PC <-> iPhone Cloud Sync & Local File Auto-Save -->
+          <div class="lg:col-span-6 space-y-5">
+
+            <!-- 1. PC <-> iPhone Cloud Sync Configuration Card (NEW!) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border-2 border-indigo-500/40 shadow-xs space-y-4">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-indigo-100 text-indigo-800 uppercase">PC ⇔ iPhone Cloud Sync</span>
+                    <span id="settings-cloud-badge" class="px-2 py-0.5 text-[10px] font-bold rounded bg-slate-100 text-slate-600">未設定</span>
+                  </div>
+                  <h2 class="text-base font-extrabold text-slate-900 mt-1">☁️ PC ⇔ iPhone クラウド自動同期＆アプリ化</h2>
+                  <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                    外出先でもiPhoneとPCのデータを自動同期します。GitHub Gist（無料・非公開）またはカスタムクラウドDB（Firebase等）、自宅Wi-Fiサーバーに対応しています。
+                  </p>
+                </div>
+              </div>
+
+              <!-- Sync Mode Selector -->
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">同期モードを選択</label>
+                <select id="cloud-mode-select" onchange="handleCloudModeSelectChange()" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="gist">🌐 GitHub Gist クラウド同期（推奨・外出先OK・無料非公開）</option>
+                  <option value="rest">🔥 カスタムクラウドURL（Firebase Realtime DB / JSONエンドポイント）</option>
+                  <option value="local_server">🏠 自宅Wi-Fiダイレクト同期（start-sync-server.bat 起動時）</option>
+                </select>
+              </div>
+
+              <!-- Mode A: GitHub Gist Form + 1-Click GitHub Pages Publisher -->
+              <div id="cloud-form-gist" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-1">
+                  <span class="text-xs font-bold text-slate-800">GitHub Gist 同期 ＆ GitHub Pages 公開設定</span>
+                  <a href="https://github.com/settings/tokens/new?description=HabitCoachSyncAndPages&scopes=public_repo,gist" target="_blank" rel="noopener" class="text-[11px] font-bold text-indigo-600 hover:underline">
+                    🔗 トークンを発行 (gist + public_repo) ↗
+                  </a>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">1. GitHub Personal Access Token (ghp_...)</label>
+                  <input type="password" id="cfg-gist-token" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-800">
+                </div>
+                <div>
+                  <div class="flex items-center justify-between mb-1">
+                    <label class="text-[11px] font-semibold text-slate-600">2. 同期先 Gist ID（初回は右の自動作成ボタンでOK）</label>
+                  </div>
+                  <div class="flex gap-2">
+                    <input type="text" id="cfg-gist-id" placeholder="自動作成ボタンを押すと自動で入ります" class="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm font-mono text-slate-800">
+                    <button type="button" onclick="createNewSecretGist()" id="btn-create-gist" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shrink-0 shadow-2xs transition">
+                      ✨ 新規Gistを自動作成
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 1-Click GitHub Pages Publisher (Zero Netlify Login!) -->
+                <div class="p-3 rounded-xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-emerald-950">🚀 Netlify不要！GitHub Pagesにワンクリック公開</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-600 text-white font-bold">ログイン要求なし</span>
+                  </div>
+                  <p class="text-[11px] text-emerald-900 leading-relaxed">
+                    Netlifyのようにログインを求められることがない固定URL（<code>github.io</code>）へ、個人データを除いたアプリ画面だけを自動公開します（※トークン発行時に <code>public_repo</code> にチェックを入れてください）。
+                  </p>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <button type="button" onclick="publishAppToGitHubPages()" id="btn-publish-gh-pages" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+                      <span>🚀</span>
+                      <span>GitHub Pagesに公開・最新版へ更新</span>
+                    </button>
+                  </div>
+                  <div class="pt-1">
+                    <label class="block text-[10px] font-bold text-emerald-900 mb-1">公開済みiPhoneアプリURL（GitHub Pages または Netlifyの本番URL）</label>
+                    <input type="url" id="cfg-published-url" placeholder="https://あなたのID.github.io/habit-coach/" onchange="handlePublishedUrlChange()" class="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-xs font-mono text-slate-800">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mode B: Custom REST / Firebase Realtime DB Form -->
+              <div id="cloud-form-rest" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200/90 space-y-3">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">JSON エンドポイントURL（GET / PUT 対応）</label>
+                  <input type="url" id="cfg-rest-url" placeholder="例: https://your-db.firebaseio.com/habit_coach.json" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-800">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">認証ヘッダー / Bearer トークン（任意）</label>
+                  <input type="password" id="cfg-rest-secret" placeholder="不要な場合は空欄" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs sm:text-sm text-slate-800">
+                </div>
+              </div>
+
+              <!-- Mode C: Local Wi-Fi Direct Server Info -->
+              <div id="cloud-form-local" class="hidden p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 text-xs text-emerald-950">
+                <p class="font-bold">🏠 自宅Wi-Fiダイレクト同期モード</p>
+                <p class="leading-relaxed">
+                  フォルダ内の <code>start-sync-server.bat</code> をPCで起動し、表示されるアドレス（例: <code>http://192.168.x.x:8765</code>）をiPhoneのSafariで開くと、トークン設定不要でPC内のファイルとリアルタイム同期します。
+                </p>
+              </div>
+
+              <!-- Auto-sync toggle & Action buttons -->
+              <div class="flex items-center justify-between pt-1">
+                <label class="flex items-center gap-2 cursor-pointer select-none">
+                  <input type="checkbox" id="cfg-cloud-autosync" checked class="w-4 h-4 rounded text-indigo-600 focus:ring-indigo-500">
+                  <span class="text-xs font-bold text-slate-700">チェックやメモ入力時に自動でクラウド同期する</span>
+                </label>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button onclick="saveCloudConfigAndSync()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+                  <span>☁️</span>
+                  <span>設定を保存して今すぐ同期</span>
+                </button>
+                <button onclick="openIphonePairingModal()" class="min-h-[44px] px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+                  <span>📱</span>
+                  <span>iPhoneアプリ化＆QR連携を表示</span>
+                </button>
+              </div>
+
+              <!-- Sync Log / Last Synced Timestamp -->
+              <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between text-[11px] text-slate-600">
+                <span id="settings-last-sync-text">最終同期: まだ同期していません</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="forcePushToCloud()" class="text-indigo-600 font-bold hover:underline">↑ この端末で上書き送信</button>
+                  <span>/</span>
+                  <button onclick="forcePullFromCloud()" class="text-emerald-600 font-bold hover:underline">↓ クラウドから強制取得</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Local File System Auto-Save Card (Desktop) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+              <div>
+                <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-100 text-emerald-800 uppercase">Desktop Local Backup</span>
+                <h2 class="text-base font-extrabold text-slate-900 mt-1">💾 PCローカルファイルへの自動保存</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  PC上のJSONファイルを指定すると、クラウド同期に加えてPCのローカルファイルにもリアルタイム自動上書き保存されます。
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                    <span id="settings-file-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                    <span id="settings-file-status">現在：ブラウザ内保存（ファイル未連携）</span>
+                  </div>
+                  <p id="settings-file-name" class="text-[11px] text-slate-500 mt-0.5 truncate">「自動保存先ファイルを新規設定」から保存先JSONを指定できます</p>
+                </div>
+                <button onclick="saveToLocalFileNow()" id="btn-save-now" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+                  今すぐ保存
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button onclick="connectLocalAutoSaveFile()" class="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+                  <span>💾</span>
+                  <span>自動保存先ファイルを新規設定</span>
+                </button>
+                <button onclick="openLocalFileAndLoad()" class="min-h-[42px] px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+                  <span>📂</span>
+                  <span>既存のJSONファイルを開いて連携</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 3. Day Rollover Time Setting (Default 05:00 AM) -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-amber-100 text-amber-800 uppercase">Night Owl Friendly</span>
+                  <h2 class="text-base font-extrabold text-slate-900 mt-1">🌙 日付の切り替え時刻（1日の区切り設定）</h2>
+                  <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                    深夜0時を過ぎてから習慣やメモを記録しても、設定した時刻までは「前日（今日）」として扱われます（初期設定：朝5:00）。
+                  </p>
+                </div>
+              </div>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="space-y-0.5">
+                  <label for="cfg-day-start-hour" class="block text-xs font-bold text-slate-800">日付が切り替わる時刻</label>
+                  <p id="day-start-hour-preview" class="text-[11px] text-indigo-600 font-semibold">現在の「今日」判定: 計算中...</p>
+                </div>
+                <select id="cfg-day-start-hour" onchange="handleDayStartHourChange()" class="min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <option value="0">0:00（深夜0時）</option>
+                  <option value="1">1:00（深夜1時）</option>
+                  <option value="2">2:00（深夜2時）</option>
+                  <option value="3">3:00（深夜3時）</option>
+                  <option value="4">4:00（早朝4時）</option>
+                  <option value="5" selected>5:00（朝5時 - デフォルト）</option>
+                  <option value="6">6:00（朝6時）</option>
+                  <option value="7">7:00（朝7時）</option>
+                  <option value="8">8:00（朝8時）</option>
+                  <option value="9">9:00（朝9時）</option>
+                  <option value="10">10:00（朝10時）</option>
+                  <option value="11">11:00（朝11時）</option>
+                  <option value="12">12:00（正午12時）</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4. Habit Management & Reordering -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-3">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h2 class="text-base font-extrabold text-slate-900">📋 習慣の管理・並び替え</h2>
+                  <p class="text-xs text-slate-500">朝→昼→夜の実行順に↑↓ボタンで並び替えられます</p>
+                </div>
+                <button onclick="openHabitModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs">
+                  ＋ 新規追加
+                </button>
+              </div>
+              <div id="settings-habits-list" class="space-y-2 pt-1">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Right Column: Multi-AI API Configuration & Manual Backup -->
+          <div class="lg:col-span-6 space-y-5">
+
+            <!-- Multi-AI API Configuration -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">🔑 マルチAI API・モデル設定</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  APIキーはこの端末のブラウザ（localStorage）にのみ保存され、クラウド同期データやJSON書き出しには含まれません。
+                </p>
+              </div>
+
+              <!-- Gemini Settings -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">1. Google Gemini</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setModelPreset('cfg-gemini-model', 'gemini-2.5-flash')" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">gemini-2.5-flash</button>
+                    <button type="button" onclick="setModelPreset('cfg-gemini-model', 'gemini-2.5-pro')" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">gemini-2.5-pro</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Gemini APIキー</label>
+                  <input type="password" id="cfg-gemini-key" placeholder="AIzaSy... (未入力でもプロンプトコピーは利用可能)" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">モデルID</label>
+                  <input type="text" id="cfg-gemini-model" value="gemini-2.5-flash" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+              </div>
+
+              <!-- OpenAI Settings -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">2. OpenAI (ChatGPT)</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setModelPreset('cfg-openai-model', 'gpt-4o')" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">gpt-4o</button>
+                    <button type="button" onclick="setModelPreset('cfg-openai-model', 'gpt-4o-mini')" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">gpt-4o-mini</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">OpenAI APIキー</label>
+                  <input type="password" id="cfg-openai-key" placeholder="sk-..." class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">モデルID</label>
+                  <input type="text" id="cfg-openai-model" value="gpt-4o" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+              </div>
+
+              <!-- Anthropic Claude Settings -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">3. Anthropic (Claude)</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setModelPreset('cfg-claude-model', 'claude-sonnet-4-5')" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">claude-sonnet-4-5</button>
+                    <button type="button" onclick="setModelPreset('cfg-claude-model', 'claude-3-5-sonnet-latest')" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-700">3.5-sonnet</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Anthropic APIキー</label>
+                  <input type="password" id="cfg-claude-key" placeholder="sk-ant-..." class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">モデルID</label>
+                  <input type="text" id="cfg-claude-model" value="claude-sonnet-4-5" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+              </div>
+
+              <!-- Custom OpenAI-Compatible Settings -->
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-slate-800">4. OpenAI互換カスタム (OpenRouter / Ollama / Local等)</span>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">エンドポイントURL (chat/completions)</label>
+                  <input type="url" id="cfg-custom-url" placeholder="https://openrouter.ai/api/v1/chat/completions" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">APIキー</label>
+                    <input type="password" id="cfg-custom-key" placeholder="任意" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-semibold text-slate-600 mb-1">モデルID</label>
+                    <input type="text" id="cfg-custom-model" placeholder="model-name" class="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-sm text-slate-800">
+                  </div>
+                </div>
+              </div>
+
+              <button onclick="saveAiConfigFromUI()" class="w-full min-h-[44px] py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-xs transition">
+                AI設定を保存する
+              </button>
+            </div>
+
+            <!-- Manual Backup & Restore -->
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs space-y-4">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">📦 手動バックアップ＆復元（文字列 / JSON）</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  文字列コピーまたはJSONファイルでデータを保護・移行できます。
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-indigo-50/60 border border-indigo-100 space-y-2.5">
+                <h3 class="text-xs font-bold text-indigo-950">方法A：文字列でコピー＆ペースト</h3>
+                <button onclick="copyBackupString()" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition">
+                  📋 バックアップ文字列をクリップボードにコピー
+                </button>
+                <div class="pt-1 space-y-2">
+                  <textarea id="restore-text-input" rows="2" placeholder="ここにバックアップ文字列(JSON)を貼り付けて復元ボタンを押してください" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"></textarea>
+                  <button onclick="restoreFromTextString()" class="w-full min-h-[42px] px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-300 text-xs font-bold transition">
+                    📥 貼り付けた文字列からデータを復元する
+                  </button>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                <h3 class="text-xs font-bold text-slate-800">方法B：JSONファイルのダウンロード・読み込み</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <button onclick="exportJsonFile()" class="min-h-[42px] px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold">
+                    💾 JSONファイルを保存
+                  </button>
+                  <label class="min-h-[42px] px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-bold flex items-center justify-center cursor-pointer">
+                    <span>📂 JSONファイルを読み込む</span>
+                    <input type="file" accept=".json,application/json" onchange="importJsonFile(event)" class="hidden">
+                  </label>
+                </div>
+              </div>
+
+              <div class="pt-2 border-t border-slate-100 flex justify-end">
+                <button onclick="confirmResetSampleData()" class="px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50 text-xs font-semibold transition">
+                  🔄 初期サンプルデータにリセット
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==================== MOBILE / iPHONE FIXED BOTTOM NAVIGATION BAR ==================== -->
+  <nav class="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 bottom-nav-safe">
+    <div class="max-w-xl mx-auto grid grid-cols-5 px-1">
+      <button onclick="switchTab('today')" id="nav-btn-today" class="min-h-[56px] py-1 flex flex-col items-center justify-center gap-0.5 text-indigo-600 font-bold transition">
+        <span class="text-base leading-none">☑️</span>
+        <span class="text-[10px]">今日</span>
+      </button>
+      <button onclick="switchTab('calendar')" id="nav-btn-calendar" class="min-h-[56px] py-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+        <span class="text-base leading-none">📅</span>
+        <span class="text-[10px]">カレンダー</span>
+      </button>
+      <button onclick="switchTab('dashboard')" id="nav-btn-dashboard" class="min-h-[56px] py-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+        <span class="text-base leading-none">🖥️</span>
+        <span class="text-[10px]">一覧</span>
+      </button>
+      <button onclick="switchTab('ai')" id="nav-btn-ai" class="min-h-[56px] py-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+        <span class="text-base leading-none">🤖</span>
+        <span class="text-[10px]">AIコーチ</span>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-btn-settings" class="min-h-[56px] py-1 flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium transition">
+        <span class="text-base leading-none">⚙️</span>
+        <span class="text-[10px]">同期・設定</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== iPHONE PAIRING & PWA INSTALL GUIDE MODAL ==================== -->
+  <div id="iphone-pairing-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <span>📱</span>
+          <span>iPhoneアプリ化 ＆ PC同期の簡単セットアップ</span>
+        </h3>
+        <button onclick="closeIphonePairingModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <!-- Step 1: Sync Code Transfer (Zero typing on iPhone!) -->
+      <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-indigo-600 text-white">STEP 1</span>
+          <span class="text-[11px] font-bold text-indigo-900">クラウド同期キーのワンタップ引き継ぎ</span>
+        </div>
+        <p class="text-xs text-slate-700 leading-relaxed">
+          下の<strong>「🔒 同期キー埋め込み済みURL（またはQRコード）」</strong>をiPhoneのSafariで開き、そのまま<strong>「ホーム画面に追加」</strong>してください。<br>
+          3重保存（IndexedDB＋Cache＋URL記憶）により、<strong>将来iPhoneのブラウザデータが消去されても自動でデータが復元され、再設定が一切不要</strong>になります！
+        </p>
+
+        <div id="permanent-url-box" class="p-2.5 rounded-xl bg-white border border-indigo-200 space-y-1.5">
+          <label class="block text-[10px] font-extrabold text-indigo-900">🔒 iPhoneホーム画面追加用の永久連携URL（データ消失防止）：</label>
+          <div class="flex gap-1.5">
+            <input type="text" id="permanent-bookmark-url-input" readonly placeholder="先にGist同期を設定すると専用URLが生成されます" class="flex-1 min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-700">
+            <button onclick="copyPermanentBookmarkUrl()" class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">
+              URLコピー
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button onclick="toggleQrCodePreview()" class="min-h-[42px] px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition flex items-center justify-center gap-1.5">
+            <span>📷</span>
+            <span>iPhone読み取り用QRを表示</span>
+          </button>
+          <button onclick="copySyncPairingCode()" class="min-h-[42px] px-3 py-2 rounded-xl bg-white hover:bg-slate-50 text-indigo-700 border border-indigo-300 text-xs font-bold transition flex items-center justify-center gap-1.5">
+            <span>📋</span>
+            <span>連携コードのみをコピー</span>
+          </button>
+        </div>
+
+        <!-- QR Code Box (Generated on demand) -->
+        <div id="pairing-qr-box" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-center space-y-2">
+          <p id="pairing-qr-caption" class="text-[11px] text-slate-600 font-medium"></p>
+          <div class="flex justify-center">
+            <img id="pairing-qr-img" alt="QR Code" class="w-44 h-44 rounded-lg border border-slate-200 p-1 bg-white">
+          </div>
+          <p class="text-[10px] text-slate-400">※iPhoneのカメラで読み取ると同期設定を自動取り込みします</p>
+        </div>
+
+        <!-- Paste Pairing Code on iPhone -->
+        <div class="pt-2 border-t border-indigo-200/60 space-y-2">
+          <label class="block text-[11px] font-bold text-indigo-950">📥 iPhone側で連携コードを貼り付けて反映：</label>
+          <div class="flex gap-2">
+            <input type="text" id="pairing-code-input" placeholder="HC_SYNC_... で始まる連携コードを貼付" class="flex-1 min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-mono">
+            <button onclick="applySyncPairingCode()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+              連携を適用
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2: How to open and install on iPhone -->
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-2.5 text-xs text-slate-700">
+        <div class="flex items-center justify-between">
+          <span class="px-2 py-0.5 text-[10px] font-extrabold rounded bg-emerald-600 text-white">STEP 2</span>
+          <span class="text-[11px] font-bold text-slate-800">iPhoneのホーム画面にアプリとして追加する方法</span>
+        </div>
+        <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+          <li>
+            <strong>外出先でも使う場合（GitHub Pages / Netlify / iCloud等）</strong>：<br>
+            このフォルダの <code>index.html</code>（またはGitHub Pages等のURL）をiPhoneの <strong>Safari</strong> で開きます。
+          </li>
+          <li>
+            <strong>自宅Wi-Fiですぐ開く場合</strong>：<br>
+            フォルダ内の <code>start-sync-server.bat</code> をダブルクリックすると、iPhone用URLとQRコードが表示されます。
+          </li>
+          <li>
+            Safari画面下の <strong>共有ボタン（四角から上矢印 ⬆️）</strong> をタップし、<strong>「ホーム画面に追加」</strong> を選ぶと、フルスクリーンのiPhone専用アイコン付きアプリになります！
+          </li>
+        </ol>
+      </div>
+
+      <div class="text-right">
+        <button onclick="closeIphonePairingModal()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HABIT ADD / EDIT MODAL ==================== -->
+  <div id="habit-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 max-h-[92vh] overflow-y-auto shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="habit-modal-title" class="text-base font-extrabold text-slate-900">習慣を追加</h3>
+        <button onclick="closeHabitModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+
+      <input type="hidden" id="form-habit-id">
+
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">習慣名 *</label>
+          <input type="text" id="form-habit-title" placeholder="例：資格試験の勉強、ウェイトトレーニング" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">カテゴリ</label>
+          <select id="form-habit-category" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="study">📚 勉強</option>
+            <option value="workout">💪 運動・筋トレ</option>
+            <option value="music">🎺 趣味・楽器</option>
+            <option value="life">🍳 生活・食事</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">実施する曜日（未選択の曜日は休息日になります）</label>
+            <button type="button" onclick="selectAllWeekdaysInForm()" class="text-[11px] font-bold text-indigo-600 hover:underline">毎日を選択</button>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5" id="form-weekdays-group">
+            <button type="button" data-day="0" onclick="toggleWeekdayBtn(0)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">日</button>
+            <button type="button" data-day="1" onclick="toggleWeekdayBtn(1)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">月</button>
+            <button type="button" data-day="2" onclick="toggleWeekdayBtn(2)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">火</button>
+            <button type="button" data-day="3" onclick="toggleWeekdayBtn(3)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">水</button>
+            <button type="button" data-day="4" onclick="toggleWeekdayBtn(4)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">木</button>
+            <button type="button" data-day="5" onclick="toggleWeekdayBtn(5)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">金</button>
+            <button type="button" data-day="6" onclick="toggleWeekdayBtn(6)" class="weekday-btn min-h-[42px] rounded-xl font-bold text-xs border transition">土</button>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+          <label class="block text-xs font-bold text-emerald-900">✨ 理想の目標（フル達成ライン） *</label>
+          <input type="text" id="form-habit-ideal" placeholder="例：参考書を1章進める＋問題演習" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-emerald-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        </div>
+
+        <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200/80 space-y-1">
+          <label class="block text-xs font-bold text-teal-900">🌱 最低ライン（忙しい日でもこれだけやればOK） *</label>
+          <input type="text" id="form-habit-min" placeholder="例：参考書を開いて2ページだけ読む" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-teal-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button type="button" onclick="closeHabitModal()" class="w-1/3 min-h-[46px] rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+          キャンセル
+        </button>
+        <button type="button" onclick="saveHabitFromModal()" class="w-2/3 min-h-[46px] rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-md">
+          保存する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== KEYBOARD SHORTCUTS MODAL ==================== -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+          <span>⌨️</span>
+          <span>キーボードショートカット一覧</span>
+        </h3>
+        <button onclick="closeShortcutsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5 text-xs text-slate-700">
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>表示中の1〜9番目の習慣を「✨理想達成」</span>
+          <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">1</kbd> 〜 <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">9</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>表示中の1〜9番目の習慣を「🌱最低ライン達成」</span>
+          <span><kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">Shift</kbd> + <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">1〜9</kbd></span>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>前日 / 翌日に移動</span>
+          <span><kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">←</kbd> / <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">→</kbd> (または H / L)</span>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>今日の日付にジャンプ</span>
+          <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">T</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>クラウド同期を今すぐ実行</span>
+          <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">S</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>新しい習慣を追加</span>
+          <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">N</kbd>
+        </div>
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-100">
+          <span>ローカルファイルに保存 / 連携設定</span>
+          <span><kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">Ctrl</kbd> + <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">S</kbd></span>
+        </div>
+        <div class="flex items-center justify-between py-1.5">
+          <span>画面切り替え</span>
+          <span><kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">Alt</kbd> + <kbd class="px-2 py-1 bg-slate-100 rounded border border-slate-300 font-bold">1〜5</kbd></span>
+        </div>
+      </div>
+      <div class="pt-2 text-right">
+        <button onclick="closeShortcutsModal()" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM CONFIRMATION MODAL ==================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-xl space-y-4">
+      <h3 id="confirm-modal-title" class="text-base font-extrabold text-slate-900">確認</h3>
+      <p id="confirm-modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="min-h-[40px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          キャンセル
+        </button>
+        <button id="confirm-modal-ok-btn" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+          実行する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 pointer-events-none transition-all duration-300 opacity-0 -translate-y-2">
+    <div id="toast-box" class="px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-bold shadow-lg flex items-center gap-2 border border-slate-700">
+      <span id="toast-icon">✓</span>
+      <span id="toast-text">保存しました</span>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // --- Constants & Keys ---
+    const STORAGE_KEY_DATA = 'habit_coach_app_data_v2';
+    const STORAGE_KEY_AI = 'habit_coach_ai_config_v1';
+    const STORAGE_KEY_COMPACT = 'habit_coach_compact_mode_v1';
+    const STORAGE_KEY_CLOUD = 'habit_coach_cloud_sync_v1';
+
+    const CATEGORIES = {
+      all:     { id: 'all',     label: 'すべて',      icon: '🗂️', badgeBg: 'bg-slate-100',   badgeText: 'text-slate-700' },
+      study:   { id: 'study',   label: '勉強',        icon: '📚', badgeBg: 'bg-blue-50',     badgeText: 'text-blue-700' },
+      workout: { id: 'workout', label: '運動・筋トレ', icon: '💪', badgeBg: 'bg-rose-50',     badgeText: 'text-rose-700' },
+      music:   { id: 'music',   label: '趣味・楽器',   icon: '🎺', badgeBg: 'bg-amber-50',    badgeText: 'text-amber-800' },
+      life:    { id: 'life',    label: '生活・食事',   icon: '🍳', badgeBg: 'bg-emerald-50',  badgeText: 'text-emerald-700' }
+    };
+
+    const WEEKDAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
+
+    // --- State Variables ---
+    let appData = {
+      updatedAt: 1,
+      dayStartHour: 5,
+      deletedHabitIds: [],
+      habits: [],
+      logs: {}
+    };
+
+    let aiConfig = {
+      selectedProvider: 'gemini',
+      geminiKey: '',
+      geminiModel: 'gemini-2.5-flash',
+      openaiKey: '',
+      openaiModel: 'gpt-4o',
+      claudeKey: '',
+      claudeModel: 'claude-sonnet-4-5',
+      customUrl: '',
+      customKey: '',
+      customModel: ''
+    };
+
+    let cloudConfig = {
+      mode: 'local_server', // 'local_server' | 'gist' | 'rest'
+      autoSync: true,
+      gistToken: '',
+      gistId: '',
+      restUrl: '',
+      restSecret: '',
+      publishedAppUrl: '',
+      lastSyncedAt: 0
+    };
+
+    // ==================== TRIPLE-LAYER PERSISTENT VAULT (Anti-Eviction for iOS & Desktop) ====================
+    const VAULT_DB_NAME = 'HabitCoachVaultDB';
+    const VAULT_STORE_NAME = 'kv';
+    const VAULT_CACHE_NAME = 'habit-coach-user-vault-v1';
+
+    function openVaultIndexedDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) return reject(new Error('No IndexedDB'));
+        const req = indexedDB.open(VAULT_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(VAULT_STORE_NAME)) {
+            db.createObjectStore(VAULT_STORE_NAME);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function vaultSaveItem(key, valueObj) {
+      const jsonStr = JSON.stringify(valueObj);
+      // 1. IndexedDB mirror
+      try {
+        const db = await openVaultIndexedDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_STORE_NAME, 'readwrite');
+          tx.objectStore(VAULT_STORE_NAME).put(jsonStr, key);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+      } catch (e) {}
+
+      // 2. CacheStorage mirror (survives Safari localStorage eviction in PWA mode)
+      try {
+        if (window.caches && window.location.protocol.startsWith('http')) {
+          const cache = await caches.open(VAULT_CACHE_NAME);
+          const resp = new Response(jsonStr, {
+            headers: { 'Content-Type': 'application/json', 'Cache-Control': 'max-age=315360000' }
+          });
+          await cache.put(`/__vault__/${key}.json`, resp);
+        }
+      } catch (e) {}
+    }
+
+    async function vaultLoadItem(key) {
+      // Try IndexedDB first
+      try {
+        const db = await openVaultIndexedDB();
+        const raw = await new Promise((resolve, reject) => {
+          const tx = db.transaction(VAULT_STORE_NAME, 'readonly');
+          const req = tx.objectStore(VAULT_STORE_NAME).get(key);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+
+      // Fallback to CacheStorage
+      try {
+        if (window.caches && window.location.protocol.startsWith('http')) {
+          const cache = await caches.open(VAULT_CACHE_NAME);
+          const hit = await cache.match(`/__vault__/${key}.json`);
+          if (hit) return await hit.json();
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function isLocalDesktopContext() {
+      return window.location.protocol === 'file:' ||
+             window.location.hostname === 'localhost' ||
+             window.location.hostname === '127.0.0.1';
+    }
+
+    async function saveSettingsToLocalPcDisk() {
+      if (!isLocalDesktopContext()) return;
+      try {
+        await fetch('http://localhost:8765/api/local-config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ cloudConfig, aiConfig })
+        });
+      } catch (e) {}
+    }
+
+    async function loadSettingsFromLocalPcDisk() {
+      if (!isLocalDesktopContext()) return null;
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 1500);
+        const res = await fetch('http://localhost:8765/api/local-config', {
+          method: 'GET',
+          cache: 'no-store',
+          signal: ctrl.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    let currentTab = 'dashboard';
+    let currentCategoryFilter = 'all';
+    let selectedDateStr = '';
+    let calendarYear = new Date().getFullYear();
+    let calendarMonth = new Date().getMonth();
+    let calendarSelectedDateStr = '';
+    let showRestDayHabits = false;
+    let openMemoHabitIds = new Set();
+    let formSelectedWeekdays = new Set([0, 1, 2, 3, 4, 5, 6]);
+    let toastTimeout = null;
+    let isCompactMode = false;
+    let localFileHandle = null;
+    let autoSyncTimer = null;
+    let isSyncingCloud = false;
+
+    // --- Date Utilities ---
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseDateStr(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function getDayStartHour() {
+      const h = Number(appData?.dayStartHour);
+      return (!isNaN(h) && h >= 0 && h <= 12) ? h : 5;
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      now.setHours(now.getHours() - getDayStartHour());
+      return formatDateStr(now);
+    }
+
+    function addDays(dateStr, delta) {
+      const d = parseDateStr(dateStr);
+      d.setDate(d.getDate() + delta);
+      return formatDateStr(d);
+    }
+
+    function formatDisplayDate(dateStr) {
+      const d = parseDateStr(dateStr);
+      const y = d.getFullYear();
+      const m = d.getMonth() + 1;
+      const day = d.getDate();
+      const w = WEEKDAY_NAMES[d.getDay()];
+      return `${y}年${m}月${day}日 (${w})`;
+    }
+
+    // --- Initial Default Data Generator (Customized Habits, Empty Logs) ---
+    function createInitialSampleData() {
+      const habits = [
+        {
+          id: 'h_breakfast',
+          title: '朝ごはん（スムージー）',
+          category: 'life',
+          days: [0, 1, 2, 3, 4, 5, 6],
+          idealGoal: 'スムージーを作って飲む（＋タンパク質・栄養補給）',
+          minGoal: '簡単なスムージー・プロテイン・バナナ等のどれか1つを摂る',
+          order: 1
+        },
+        {
+          id: 'h_study',
+          title: '簿記3級（FINAC / 旧CPAラーニング）',
+          category: 'study',
+          days: [0, 1, 2, 3, 4, 5, 6],
+          idealGoal: 'FINACラーニングの講義1本視聴＋テキスト確認・問題演習',
+          minGoal: 'FINACラーニングを開いて講義を5分だけ見る（または仕訳1問解く）',
+          order: 2
+        },
+        {
+          id: 'h_workout',
+          title: 'ウェイトトレーニング',
+          category: 'workout',
+          days: [1, 2, 3, 4, 5, 6],
+          idealGoal: 'メイン種目＋補助種目',
+          minGoal: 'メイン種目だけ行う',
+          order: 3
+        },
+        {
+          id: 'h_music',
+          title: '楽器練習（トランペット / ギター）',
+          category: 'music',
+          days: [0, 1, 2, 3, 4, 5, 6],
+          idealGoal: '【Tp】基礎練（チコヴィッツ2フレーズ→リップスラー→リップトリル→スケール→タンギング）＋Concert Etude＋曲 ／【Gt】基礎練＋曲',
+          minGoal: '【Tp】基礎練のみ（チコヴィッツ2フレーズ→リップスラー→リップトリル→スケール→タンギング） ／【Gt】基礎練のみ',
+          order: 4
+        }
+      ];
+
+      // Start with a clean calendar (no pre-filled dummy logs)
+      const logs = {};
+
+      const currentHourPref = (appData && typeof appData.dayStartHour === 'number') ? appData.dayStartHour : 5;
+      // updatedAt: 1 marks unedited initial data so a fresh device never overwrites edited data on sync
+      return { updatedAt: 1, dayStartHour: currentHourPref, deletedHabitIds: [], habits, logs };
+    }
+
+    const LEGACY_SAMPLE_MEMOS = new Set([
+      '卵かけご飯、味噌汁、プロテイン',
+      'テキスト第1章 14ページ＋章末問題',
+      'ベンチプレス 75kg×8回×3セット、インクラインDB',
+      '帰宅が遅かったのでマウスピース練習とロングトーン5分',
+      'オートミールとゆで卵、ブラックコーヒー',
+      '移動中に要点ページを2ページ確認',
+      'スクワット 95kg×8回×3、レッグプレス',
+      'リップスラー基礎＋エチュード前半30分',
+      '寝坊したためバナナ1本＋ホエイプロテイン',
+      '第2章の過去問演習20問（正答率80%）',
+      '疲労感があったため股関節・肩甲骨ストレッチ10分のみ',
+      'スケール全調＋曲のハイトーン区間練習',
+      'トースト、目玉焼き、ヨーグルト',
+      '第3章 10ページ進めた',
+      '懸垂加重10kg×8回×3、ベントオーバーロウ',
+      '音出しとタンギング基礎5分',
+      '和定食スタイル＋コーヒー',
+      '暗記カードと参考書見直し3ページ',
+      'ショルダープレス、サイドレイズ追い込み',
+      '通し練習40分、ブレス位置の確認',
+      'プロテインパンケーキ＋フルーツ',
+      '模試セクション1回分を時間計測して解答',
+      'ベンチプレス 77.5kg×8回×3セット達成！',
+      'ロングトーンでピッチ確認5分',
+      'しっかり朝食完食！',
+      '朝のうちに参考書3ページ読了'
+    ]);
+
+    const LEGACY_SAMPLE_DATES = new Set([
+      '2026-11-12',
+      '2026-11-13',
+      '2026-11-14',
+      '2026-11-15',
+      '2026-11-16',
+      '2026-11-17',
+      '2026-11-18'
+    ]);
+
+    function stripLegacySampleData(dataObj) {
+      if (!dataObj || typeof dataObj !== 'object') return false;
+      let modified = false;
+
+      // 1. Remove 2026-11-12..2026-11-18 and any log entries matching legacy sample memos
+      if (dataObj.logs && typeof dataObj.logs === 'object') {
+        Object.keys(dataObj.logs).forEach(dateKey => {
+          if (LEGACY_SAMPLE_DATES.has(dateKey)) {
+            delete dataObj.logs[dateKey];
+            modified = true;
+            return;
+          }
+          const dayRecord = dataObj.logs[dateKey];
+          if (dayRecord && typeof dayRecord === 'object') {
+            Object.keys(dayRecord).forEach(hId => {
+              const entry = dayRecord[hId];
+              if (entry && entry.memo && LEGACY_SAMPLE_MEMOS.has(entry.memo.trim())) {
+                delete dayRecord[hId];
+                modified = true;
+              }
+            });
+            if (Object.keys(dayRecord).length === 0) {
+              delete dataObj.logs[dateKey];
+            }
+          }
+        });
+      }
+
+      // 2. Upgrade legacy sample habit titles/goals to user's personalized 4 habits
+      if (Array.isArray(dataObj.habits)) {
+        const defaultHabitsMap = {};
+        createInitialSampleData().habits.forEach(h => { defaultHabitsMap[h.id] = h; });
+        const legacyTitles = new Set(['朝ごはん・栄養補給', '試験・資格の勉強', '楽器の基礎・曲練習']);
+        dataObj.habits = dataObj.habits.map(h => {
+          if (defaultHabitsMap[h.id] && (legacyTitles.has(h.title) || h.minGoal === 'メイン種目1セットまたはストレッチ5分')) {
+            modified = true;
+            return { ...defaultHabitsMap[h.id], order: h.order || defaultHabitsMap[h.id].order };
+          }
+          return h;
+        });
+      }
+
+      return modified;
+    }
+
+    // --- Storage Load & Save (+ Local File Sync + Cloud Auto-Sync) ---
+    function loadAllData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_DATA);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.habits) && parsed.logs) {
+            const dHour = (typeof parsed.dayStartHour === 'number' && parsed.dayStartHour >= 0 && parsed.dayStartHour <= 12)
+              ? parsed.dayStartHour
+              : 5;
+            appData = {
+              updatedAt: parsed.updatedAt || 1,
+              dayStartHour: dHour,
+              deletedHabitIds: Array.isArray(parsed.deletedHabitIds) ? parsed.deletedHabitIds : [],
+              habits: parsed.habits,
+              logs: parsed.logs
+            };
+            if (stripLegacySampleData(appData)) {
+              saveAppData(false);
+            }
+          } else {
+            appData = createInitialSampleData();
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+          }
+        } else {
+          appData = createInitialSampleData();
+          localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+        }
+
+        // Rescue any user-added habits or logs from legacy v1 key if present
+        const rawV1 = localStorage.getItem('habit_coach_app_data_v1');
+        if (rawV1) {
+          try {
+            const parsedV1 = JSON.parse(rawV1);
+            if (parsedV1 && Array.isArray(parsedV1.habits)) {
+              stripLegacySampleData(parsedV1);
+              const { merged, changedLocal } = mergeLocalAndRemoteData(appData, parsedV1);
+              if (changedLocal) {
+                appData = merged;
+                appData.updatedAt = Date.now();
+                localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+              }
+            }
+          } catch (e) {}
+          localStorage.removeItem('habit_coach_app_data_v1');
+        }
+      } catch (e) {
+        appData = createInitialSampleData();
+      }
+
+      try {
+        const rawAi = localStorage.getItem(STORAGE_KEY_AI);
+        if (rawAi) aiConfig = { ...aiConfig, ...JSON.parse(rawAi) };
+      } catch (e) {}
+
+      try {
+        const rawCloud = localStorage.getItem(STORAGE_KEY_CLOUD);
+        if (rawCloud) cloudConfig = { ...cloudConfig, ...JSON.parse(rawCloud) };
+      } catch (e) {}
+
+      // If Gist or REST is not configured yet, default to local_server so Desktop (file://) and iPhone (http://...:8765) sync automatically!
+      if (cloudConfig.mode === 'gist' && !cloudConfig.gistToken && !cloudConfig.gistId) {
+        cloudConfig.mode = 'local_server';
+        cloudConfig.autoSync = true;
+        saveCloudConfig();
+      }
+      if (window.location.protocol.startsWith('http') && window.location.port === '8765' && cloudConfig.mode !== 'gist' && cloudConfig.mode !== 'rest') {
+        cloudConfig.mode = 'local_server';
+        cloudConfig.autoSync = true;
+        saveCloudConfig();
+      }
+
+      // Check if URL has #sync_setup=... from QR code scan
+      checkUrlHashForSyncPairing();
+
+      try {
+        isCompactMode = localStorage.getItem(STORAGE_KEY_COMPACT) === 'true';
+        applyCompactModeUI();
+      } catch (e) {}
+    }
+
+    function saveAppData(triggerCloud = true) {
+      appData.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+      } catch (e) {
+        showToast('保存容量の上限に達している可能性があります', '⚠️');
+      }
+      vaultSaveItem(STORAGE_KEY_DATA, appData);
+
+      if (localFileHandle) {
+        writeToLocalFileHandle(false);
+      }
+
+      if (triggerCloud && cloudConfig.autoSync && isCloudConfigured()) {
+        scheduleAutoCloudPush();
+      }
+    }
+
+    function saveAiConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY_AI, JSON.stringify(aiConfig));
+      } catch (e) {}
+      vaultSaveItem(STORAGE_KEY_AI, aiConfig);
+      saveSettingsToLocalPcDisk();
+    }
+
+    function hasRemoteCloudCredentials(cfg = cloudConfig) {
+      if (!cfg) return false;
+      return Boolean((cfg.mode === 'gist' && cfg.gistToken && cfg.gistId) || (cfg.mode === 'rest' && cfg.restUrl));
+    }
+
+    function keepSyncHashInBookmarkUrl() {
+      // On HTTPS (GitHub Pages / PWA), keeping #sync_setup=... in location.hash ensures
+      // iOS "Add to Home Screen" embeds the sync key in the bookmark itself (fragments are never sent over HTTP!)
+      if (window.location.protocol === 'https:' && hasRemoteCloudCredentials()) {
+        try {
+          const code = buildSyncPairingCode();
+          const targetHash = `#sync_setup=${encodeURIComponent(code)}`;
+          if (window.location.hash !== targetHash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search + targetHash);
+          }
+        } catch (e) {}
+      }
+    }
+
+    function saveCloudConfig() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify(cloudConfig));
+      } catch (e) {}
+      vaultSaveItem(STORAGE_KEY_CLOUD, cloudConfig);
+      saveSettingsToLocalPcDisk();
+      keepSyncHashInBookmarkUrl();
+      updateCloudSyncStatusUI();
+    }
+
+    async function recoverFromPersistentVaultAndPcDisk() {
+      let uiNeedsRefresh = false;
+
+      // 1. Recover Cloud & AI settings from PC disk (habit-coach-settings.json) or IndexedDB/CacheStorage
+      const pcDiskSettings = await loadSettingsFromLocalPcDisk();
+      const vaultCloud = await vaultLoadItem(STORAGE_KEY_CLOUD);
+      const vaultAi = await vaultLoadItem(STORAGE_KEY_AI);
+
+      if (!hasRemoteCloudCredentials(cloudConfig)) {
+        const candidateCloud = (pcDiskSettings?.cloudConfig && hasRemoteCloudCredentials(pcDiskSettings.cloudConfig))
+          ? pcDiskSettings.cloudConfig
+          : (vaultCloud && hasRemoteCloudCredentials(vaultCloud) ? vaultCloud : null);
+        if (candidateCloud) {
+          cloudConfig = { ...cloudConfig, ...candidateCloud };
+          try { localStorage.setItem(STORAGE_KEY_CLOUD, JSON.stringify(cloudConfig)); } catch (e) {}
+          keepSyncHashInBookmarkUrl();
+          uiNeedsRefresh = true;
+        }
+      } else {
+        // Mirror valid localStorage config into Vault & PC disk so it's protected going forward
+        vaultSaveItem(STORAGE_KEY_CLOUD, cloudConfig);
+        saveSettingsToLocalPcDisk();
+      }
+
+      if (!aiConfig.geminiKey && !aiConfig.openaiKey && !aiConfig.claudeKey && !aiConfig.customKey) {
+        const candidateAi = pcDiskSettings?.aiConfig || vaultAi;
+        if (candidateAi && (candidateAi.geminiKey || candidateAi.openaiKey || candidateAi.claudeKey || candidateAi.customKey)) {
+          aiConfig = { ...aiConfig, ...candidateAi };
+          try { localStorage.setItem(STORAGE_KEY_AI, JSON.stringify(aiConfig)); } catch (e) {}
+          uiNeedsRefresh = true;
+        }
+      } else {
+        vaultSaveItem(STORAGE_KEY_AI, aiConfig);
+      }
+
+      // 2. Recover Habit Data & Logs from IndexedDB / CacheStorage if localStorage was wiped or older
+      const vaultData = await vaultLoadItem(STORAGE_KEY_DATA);
+      if (vaultData && Array.isArray(vaultData.habits) && vaultData.logs) {
+        const { merged, changedLocal } = mergeLocalAndRemoteData(appData, vaultData);
+        if (changedLocal) {
+          appData = merged;
+          try { localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData)); } catch (e) {}
+          uiNeedsRefresh = true;
+        }
+      } else if ((appData.updatedAt || 1) > 1) {
+        vaultSaveItem(STORAGE_KEY_DATA, appData);
+      }
+
+      if (uiNeedsRefresh) {
+        updateCloudSyncStatusUI();
+        refreshAllViews();
+      }
+    }
+
+    // ==================== PC <-> iPHONE CLOUD SYNC ENGINE ====================
+    function getLocalServerApiUrl() {
+      if (window.location.protocol.startsWith('http') && window.location.port === '8765') {
+        return '/api/sync';
+      }
+      return 'http://localhost:8765/api/sync';
+    }
+
+    function isCloudConfigured() {
+      if (cloudConfig.mode === 'gist') {
+        return Boolean(cloudConfig.gistToken && cloudConfig.gistId);
+      } else if (cloudConfig.mode === 'rest') {
+        return Boolean(cloudConfig.restUrl);
+      } else if (cloudConfig.mode === 'local_server') {
+        return true;
+      }
+      return false;
+    }
+
+    function scheduleAutoCloudPush() {
+      if (autoSyncTimer) clearTimeout(autoSyncTimer);
+      setCloudStatusIndicator('pending', '同期待機中...');
+      autoSyncTimer = setTimeout(() => {
+        syncNowWithCloud(true);
+      }, 600);
+    }
+
+    function setCloudStatusIndicator(state, labelText) {
+      // state: 'unconfigured' | 'synced' | 'syncing' | 'pending' | 'error'
+      const dotColors = {
+        unconfigured: 'bg-slate-400',
+        synced:       'bg-emerald-500',
+        syncing:      'bg-indigo-500 animate-ping',
+        pending:      'bg-amber-400 animate-pulse',
+        error:        'bg-rose-500'
+      };
+      const dotClass = dotColors[state] || dotColors.unconfigured;
+
+      const dSide = document.getElementById('cloud-sync-dot-side');
+      const dHead = document.getElementById('header-cloud-dot');
+      if (dSide) dSide.className = `w-2 h-2 rounded-full ${dotClass}`;
+      if (dHead) dHead.className = `w-2 h-2 rounded-full ${dotClass}`;
+
+      const hLabel = document.getElementById('header-cloud-label');
+      if (hLabel) {
+        if (state === 'syncing') hLabel.textContent = '同期中...';
+        else if (state === 'synced') hLabel.textContent = '同期済';
+        else if (state === 'error') hLabel.textContent = '同期エラー';
+        else hLabel.textContent = isCloudConfigured() ? 'クラウド同期' : 'iPhone連携';
+      }
+
+      const bSide = document.getElementById('cloud-sync-badge-side');
+      const bSet = document.getElementById('settings-cloud-badge');
+      const badgeText = state === 'synced' ? '同期OK ✓' : state === 'syncing' ? '通信中...' : state === 'error' ? '要確認' : isCloudConfigured() ? '設定済' : '未設定';
+      if (bSide) bSide.textContent = badgeText;
+      if (bSet) bSet.textContent = badgeText;
+
+      const sSide = document.getElementById('cloud-sync-status-side');
+      if (sSide && labelText) sSide.textContent = labelText;
+
+      const lastText = document.getElementById('settings-last-sync-text');
+      if (lastText && cloudConfig.lastSyncedAt) {
+        const dt = new Date(cloudConfig.lastSyncedAt);
+        const timeStr = dt.toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        lastText.textContent = `最終同期: ${timeStr} (${labelText || '完了'})`;
+      }
+    }
+
+    function updateCloudSyncStatusUI() {
+      if (!isCloudConfigured()) {
+        setCloudStatusIndicator('unconfigured', '設定タブからiPhone同期を構成可能');
+      } else {
+        const modeNames = {
+          gist: 'GitHub Gist 自動同期ON',
+          rest: 'クラウドDB 自動同期ON',
+          local_server: '自宅Wi-Fiダイレクト同期ON'
+        };
+        setCloudStatusIndicator('synced', modeNames[cloudConfig.mode] || 'クラウド同期ON');
+      }
+    }
+
+    async function fetchRemoteCloudPayload() {
+      if (cloudConfig.mode === 'gist') {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudConfig.gistId)}`, {
+          method: 'GET',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${cloudConfig.gistToken}`
+          },
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error(`Gist取得エラー (${res.status})`);
+        const gist = await res.json();
+        const fileObj = gist.files?.['habit-coach-sync.json'] || Object.values(gist.files || {})[0];
+        if (!fileObj || !fileObj.content) return null;
+        return JSON.parse(fileObj.content);
+
+      } else if (cloudConfig.mode === 'rest') {
+        const headers = {};
+        if (cloudConfig.restSecret) headers['Authorization'] = `Bearer ${cloudConfig.restSecret}`;
+        const res = await fetch(cloudConfig.restUrl, { method: 'GET', headers, cache: 'no-store' });
+        if (!res.ok) throw new Error(`REST取得エラー (${res.status})`);
+        return await res.json();
+
+      } else if (cloudConfig.mode === 'local_server') {
+        const res = await fetch(getLocalServerApiUrl(), { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error(`ローカルサーバー取得エラー (${res.status})`);
+        return await res.json();
+      }
+      return null;
+    }
+
+    async function writeRemoteCloudPayload(payloadObj) {
+      const contentStr = JSON.stringify(payloadObj, null, 2);
+
+      if (cloudConfig.mode === 'gist') {
+        const res = await fetch(`https://api.github.com/gists/${encodeURIComponent(cloudConfig.gistId)}`, {
+          method: 'PATCH',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${cloudConfig.gistToken}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: 'Habit & AI Coach Cloud Sync Data (PC & iPhone)',
+            files: {
+              'habit-coach-sync.json': { content: contentStr }
+            }
+          })
+        });
+        if (!res.ok) throw new Error(`Gist保存エラー (${res.status})`);
+        return true;
+
+      } else if (cloudConfig.mode === 'rest') {
+        const headers = { 'Content-Type': 'application/json' };
+        if (cloudConfig.restSecret) headers['Authorization'] = `Bearer ${cloudConfig.restSecret}`;
+        const res = await fetch(cloudConfig.restUrl, {
+          method: 'PUT',
+          headers,
+          body: contentStr
+        });
+        if (!res.ok) throw new Error(`REST保存エラー (${res.status})`);
+        return true;
+
+      } else if (cloudConfig.mode === 'local_server') {
+        const res = await fetch(getLocalServerApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: contentStr
+        });
+        if (!res.ok) throw new Error(`ローカルサーバー保存エラー (${res.status})`);
+        return true;
+      }
+      return false;
+    }
+
+    // Smart merge: combines logs per date/habit and merges habits by ID so added habits on either PC or iPhone are never lost!
+    function mergeLocalAndRemoteData(local, remote) {
+      if (!remote || !Array.isArray(remote.habits) || typeof remote.logs !== 'object') {
+        return { merged: local, changedLocal: false, changedRemote: true };
+      }
+      stripLegacySampleData(remote);
+      stripLegacySampleData(local);
+      const remoteTime = Number(remote.updatedAt || 1);
+      const localTime = Number(local.updatedAt || 1);
+
+      // 1. Combine deletedHabitIds from both devices
+      const deletedSet = new Set([
+        ...(Array.isArray(local.deletedHabitIds) ? local.deletedHabitIds : []),
+        ...(Array.isArray(remote.deletedHabitIds) ? remote.deletedHabitIds : [])
+      ]);
+
+      // 2. Merge habits by ID (union of both devices, excluding deletedHabitIds, preferring newer side for existing IDs)
+      const primaryHabits = remoteTime >= localTime ? remote.habits : local.habits;
+      const secondaryHabits = remoteTime >= localTime ? local.habits : remote.habits;
+      const habitMap = new Map();
+
+      primaryHabits.forEach(h => {
+        if (h && h.id && !deletedSet.has(h.id)) {
+          habitMap.set(h.id, h);
+        }
+      });
+      secondaryHabits.forEach(h => {
+        if (h && h.id && !deletedSet.has(h.id) && !habitMap.has(h.id)) {
+          habitMap.set(h.id, h);
+        }
+      });
+
+      const mergedHabits = Array.from(habitMap.values()).sort((a, b) => (a.order || 0) - (b.order || 0));
+
+      // 3. Merge logs day by day so neither device loses recorded logs
+      const mergedLogs = { ...local.logs };
+      Object.keys(remote.logs).forEach(dateKey => {
+        if (!mergedLogs[dateKey]) {
+          mergedLogs[dateKey] = remote.logs[dateKey];
+        } else {
+          if (remoteTime >= localTime) {
+            mergedLogs[dateKey] = { ...mergedLogs[dateKey], ...remote.logs[dateKey] };
+          } else {
+            mergedLogs[dateKey] = { ...remote.logs[dateKey], ...mergedLogs[dateKey] };
+          }
+        }
+      });
+
+      const newerDayStartHour = remoteTime >= localTime
+        ? (typeof remote.dayStartHour === 'number' ? remote.dayStartHour : getDayStartHour())
+        : getDayStartHour();
+
+      const mergedDeletedIds = Array.from(deletedSet);
+
+      const changedLocal = local.dayStartHour !== newerDayStartHour ||
+                           JSON.stringify(local.habits) !== JSON.stringify(mergedHabits) ||
+                           JSON.stringify(local.logs) !== JSON.stringify(mergedLogs) ||
+                           JSON.stringify(local.deletedHabitIds || []) !== JSON.stringify(mergedDeletedIds);
+
+      const changedRemote = remote.dayStartHour !== newerDayStartHour ||
+                            JSON.stringify(remote.habits) !== JSON.stringify(mergedHabits) ||
+                            JSON.stringify(remote.logs) !== JSON.stringify(mergedLogs) ||
+                            JSON.stringify(remote.deletedHabitIds || []) !== JSON.stringify(mergedDeletedIds);
+
+      const merged = {
+        updatedAt: (changedLocal || changedRemote) ? Math.max(localTime, remoteTime, Date.now()) : Math.max(localTime, remoteTime),
+        dayStartHour: newerDayStartHour,
+        deletedHabitIds: mergedDeletedIds,
+        habits: mergedHabits,
+        logs: mergedLogs
+      };
+
+      return { merged, changedLocal, changedRemote, remoteIsNewer: remoteTime > localTime };
+    }
+
+    async function tryFetchLocalServerPayload() {
+      try {
+        const res = await fetch(getLocalServerApiUrl(), { method: 'GET', cache: 'no-store' });
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function tryWriteLocalServerPayload(payloadObj) {
+      try {
+        const res = await fetch(getLocalServerApiUrl(), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payloadObj, null, 2)
+        });
+        return res.ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function syncNowWithCloud(silent = false) {
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      if (!silent) setCloudStatusIndicator('syncing', 'PC ⇔ iPhone 同期中...');
+
+      let anySuccess = false;
+      let lastErr = null;
+
+      try {
+        // 1. Always sync with Local Wi-Fi Server (http://localhost:8765/api/sync or /api/sync) if reachable
+        const localServerData = await tryFetchLocalServerPayload();
+        if (localServerData) {
+          let shouldWriteLocalServer = true;
+          if (Array.isArray(localServerData.habits)) {
+            const { merged, changedLocal, changedRemote } = mergeLocalAndRemoteData(appData, localServerData);
+            appData = merged;
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+            if (localFileHandle) writeToLocalFileHandle(false);
+            if (changedLocal) refreshAllViews();
+            shouldWriteLocalServer = changedRemote || !silent;
+          }
+          if (shouldWriteLocalServer) {
+            await tryWriteLocalServerPayload(getSafeExportPayload());
+          }
+          anySuccess = true;
+        }
+
+        // 2. Also sync with GitHub Gist or Custom REST if configured
+        const hasGist = Boolean(cloudConfig.gistToken && cloudConfig.gistId);
+        const hasRest = Boolean(cloudConfig.restUrl);
+        if ((cloudConfig.mode === 'gist' && hasGist) || (cloudConfig.mode === 'rest' && hasRest)) {
+          try {
+            const remote = await fetchRemoteCloudPayload();
+            let shouldWriteBack = true;
+            if (remote && Array.isArray(remote.habits)) {
+              const { merged, changedLocal, changedRemote } = mergeLocalAndRemoteData(appData, remote);
+              appData = merged;
+              localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+              if (localFileHandle) writeToLocalFileHandle(false);
+              if (changedLocal) refreshAllViews();
+              shouldWriteBack = changedRemote || !silent;
+            }
+            if (shouldWriteBack) {
+              await writeRemoteCloudPayload(getSafeExportPayload());
+            }
+            if (localServerData) {
+              await tryWriteLocalServerPayload(getSafeExportPayload());
+            }
+            anySuccess = true;
+          } catch (cloudErr) {
+            lastErr = cloudErr;
+          }
+        }
+
+        if (anySuccess) {
+          cloudConfig.lastSyncedAt = Date.now();
+          saveCloudConfig();
+          setCloudStatusIndicator('synced', 'PC ⇔ iPhone 同期完了 ✓');
+          if (!silent) showToast('☁️ PC ⇔ iPhone 同期が完了しました！', '✓');
+        } else if (lastErr) {
+          throw lastErr;
+        } else if (!silent) {
+          throw new Error('ローカル同期サーバーまたはクラウド設定に接続できませんでした');
+        }
+      } catch (err) {
+        if (!silent) {
+          console.error('Cloud sync error:', err);
+          setCloudStatusIndicator('error', '同期エラー: サーバーまたは設定を確認');
+          showToast(`同期エラー: ${err.message}`, '⚠️');
+        }
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function pushToCloud(silent = true) {
+      if (isSyncingCloud) return;
+      isSyncingCloud = true;
+      setCloudStatusIndicator('syncing', '自動保存中...');
+      try {
+        const payload = getSafeExportPayload();
+        let ok = await tryWriteLocalServerPayload(payload);
+        const hasGist = Boolean(cloudConfig.gistToken && cloudConfig.gistId);
+        const hasRest = Boolean(cloudConfig.restUrl);
+        if ((cloudConfig.mode === 'gist' && hasGist) || (cloudConfig.mode === 'rest' && hasRest)) {
+          await writeRemoteCloudPayload(payload);
+          ok = true;
+        }
+        if (ok) {
+          cloudConfig.lastSyncedAt = Date.now();
+          saveCloudConfig();
+          setCloudStatusIndicator('synced', '自動同期済 ✓');
+          if (!silent) showToast('☁️ データを同期サーバーへ送信しました', '✓');
+        }
+      } catch (err) {
+        setCloudStatusIndicator('error', '自動保存失敗');
+        if (!silent) showToast(`送信エラー: ${err.message}`, '⚠️');
+      } finally {
+        isSyncingCloud = false;
+      }
+    }
+
+    async function forcePushToCloud() {
+      await pushToCloud(false);
+    }
+
+    async function forcePullFromCloud() {
+      if (!isCloudConfigured()) {
+        showToast('先にクラウド同期設定を完了してください', '⚠️');
+        return;
+      }
+      setCloudStatusIndicator('syncing', 'クラウドから取得中...');
+      try {
+        const remote = await fetchRemoteCloudPayload();
+        if (!remote || !Array.isArray(remote.habits)) {
+          throw new Error('クラウド上に有効なデータが見つかりません');
+        }
+        appData = {
+          updatedAt: remote.updatedAt || Date.now(),
+          dayStartHour: typeof remote.dayStartHour === 'number' ? remote.dayStartHour : getDayStartHour(),
+          habits: remote.habits,
+          logs: remote.logs || {}
+        };
+        localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(appData));
+        if (localFileHandle) writeToLocalFileHandle(false);
+        cloudConfig.lastSyncedAt = Date.now();
+        saveCloudConfig();
+        refreshAllViews();
+        setCloudStatusIndicator('synced', 'クラウドから取得完了 ✓');
+        showToast('☁️ クラウドの最新データを取り込みました！', '🎉');
+      } catch (err) {
+        setCloudStatusIndicator('error', '取得エラー');
+        showToast(`取得エラー: ${err.message}`, '⚠️');
+      }
+    }
+
+    async function createNewSecretGist() {
+      const token = document.getElementById('cfg-gist-token').value.trim();
+      if (!token) {
+        showToast('先に「1. GitHub Personal Access Token」を入力してください', '⚠️');
+        return;
+      }
+      const btn = document.getElementById('btn-create-gist');
+      btn.disabled = true;
+      btn.textContent = '作成中...';
+      try {
+        const res = await fetch('https://api.github.com/gists', {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            description: 'Habit & AI Coach Cloud Sync Data (PC & iPhone)',
+            public: false,
+            files: {
+              'habit-coach-sync.json': {
+                content: JSON.stringify(getSafeExportPayload(), null, 2)
+              }
+            }
+          })
+        });
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(`Gist作成失敗 (${res.status}): トークンに gist 権限があるか確認してください。${errText.slice(0, 80)}`);
+        }
+        const json = await res.json();
+        document.getElementById('cfg-gist-id').value = json.id;
+        cloudConfig.mode = 'gist';
+        cloudConfig.gistToken = token;
+        cloudConfig.gistId = json.id;
+        cloudConfig.lastSyncedAt = Date.now();
+        saveCloudConfig();
+        showToast('✨ 非公開Gistを自動作成し、初回同期を完了しました！', '🎉');
+      } catch (err) {
+        showToast(err.message, '⚠️');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ 新規Gistを自動作成';
+      }
+    }
+
+    function handleCloudModeSelectChange() {
+      const mode = document.getElementById('cloud-mode-select').value;
+      document.getElementById('cloud-form-gist').classList.toggle('hidden', mode !== 'gist');
+      document.getElementById('cloud-form-rest').classList.toggle('hidden', mode !== 'rest');
+      document.getElementById('cloud-form-local').classList.toggle('hidden', mode !== 'local_server');
+    }
+
+    function handlePublishedUrlChange() {
+      const el = document.getElementById('cfg-published-url');
+      if (!el) return;
+      cloudConfig.publishedAppUrl = el.value.trim();
+      saveCloudConfig();
+      updatePermanentBookmarkUrlUI();
+    }
+
+    async function publishAppToGitHubPages() {
+      const tokenInput = document.getElementById('cfg-gist-token');
+      const token = (tokenInput ? tokenInput.value.trim() : '') || (cloudConfig.gistToken || '').trim();
+      if (!token) {
+        showToast('先に「1. GitHub Personal Access Token」を入力してください', '⚠️');
+        return;
+      }
+      cloudConfig.gistToken = token;
+
+      // Also auto-create Secret Gist if Gist ID is still empty so sync + Pages work together immediately!
+      if (!cloudConfig.gistId && !(document.getElementById('cfg-gist-id')?.value || '').trim()) {
+        await createNewSecretGist();
+      } else if ((document.getElementById('cfg-gist-id')?.value || '').trim()) {
+        cloudConfig.gistId = document.getElementById('cfg-gist-id').value.trim();
+        cloudConfig.mode = 'gist';
+      }
+      saveCloudConfig();
+
+      const btn = document.getElementById('btn-publish-gh-pages');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<span>⏳</span><span>GitHub Pagesへ公開中（約10秒）...</span>';
+      }
+
+      try {
+        const res = await fetch('http://localhost:8765/api/publish-github-pages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, repo: 'habit-coach' })
+        });
+        const json = await res.json();
+        if (!res.ok || !json.ok) {
+          throw new Error(json.error || `公開エラー (${res.status})`);
+        }
+        cloudConfig.publishedAppUrl = json.url;
+        cloudConfig.mode = 'gist';
+        saveCloudConfig();
+        const urlInput = document.getElementById('cfg-published-url');
+        if (urlInput) urlInput.value = json.url;
+        updatePermanentBookmarkUrlUI();
+        showToast(`🚀 GitHub Pagesに公開しました！初回反映まで約1分お待ちください`, '🎉');
+        openIphonePairingModal();
+      } catch (err) {
+        showToast(`公開エラー: ${err.message}`, '⚠️');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    }
+
+    function saveCloudConfigAndSync() {
+      const mode = document.getElementById('cloud-mode-select').value;
+      cloudConfig.mode = mode;
+      cloudConfig.autoSync = document.getElementById('cfg-cloud-autosync').checked;
+      cloudConfig.gistToken = document.getElementById('cfg-gist-token').value.trim();
+      cloudConfig.gistId = document.getElementById('cfg-gist-id').value.trim();
+      cloudConfig.restUrl = document.getElementById('cfg-rest-url').value.trim();
+      cloudConfig.restSecret = document.getElementById('cfg-rest-secret').value.trim();
+      const pubEl = document.getElementById('cfg-published-url');
+      if (pubEl) cloudConfig.publishedAppUrl = pubEl.value.trim();
+      saveCloudConfig();
+      updatePermanentBookmarkUrlUI();
+      syncNowWithCloud(false);
+    }
+
+    function handleHeaderSyncButtonClick() {
+      syncNowWithCloud(false);
+    }
+
+    // --- iPhone Pairing Code, Permanent Bookmark URL & QR Code Generator ---
+    function buildSyncPairingCode() {
+      const payload = {
+        m: hasRemoteCloudCredentials() ? cloudConfig.mode : (cloudConfig.gistToken && cloudConfig.gistId ? 'gist' : cloudConfig.mode),
+        gt: cloudConfig.gistToken,
+        gi: cloudConfig.gistId,
+        ru: cloudConfig.restUrl,
+        rs: cloudConfig.restSecret,
+        pu: cloudConfig.publishedAppUrl || ''
+      };
+      return 'HC_SYNC_' + btoa(encodeURIComponent(JSON.stringify(payload)));
+    }
+
+    function getBestIphoneBaseUrl() {
+      if (cloudConfig.publishedAppUrl && cloudConfig.publishedAppUrl.startsWith('http')) {
+        return cloudConfig.publishedAppUrl.split('#')[0];
+      }
+      if (window.location.protocol.startsWith('http') && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        return window.location.origin + window.location.pathname;
+      }
+      return '';
+    }
+
+    function buildPermanentIphoneBookmarkUrl() {
+      const baseUrl = getBestIphoneBaseUrl();
+      if (!baseUrl) return '';
+      if (hasRemoteCloudCredentials()) {
+        return `${baseUrl}#sync_setup=${encodeURIComponent(buildSyncPairingCode())}`;
+      }
+      return baseUrl;
+    }
+
+    function updatePermanentBookmarkUrlUI() {
+      const input = document.getElementById('permanent-bookmark-url-input');
+      if (!input) return;
+      const url = buildPermanentIphoneBookmarkUrl();
+      input.value = url || '（「🚀 GitHub Pagesに公開」または公開URLを入力するとここに永久連携URLが表示されます）';
+    }
+
+    function copyPermanentBookmarkUrl() {
+      saveCloudConfigFromInputsSilently();
+      const url = buildPermanentIphoneBookmarkUrl();
+      if (!url || !url.startsWith('http')) {
+        showToast('先に「🚀 GitHub Pagesに公開」を実行するか、公開済みURLを入力してください', '⚠️');
+        return;
+      }
+      copyTextFallback(url, '🔒 同期キー埋め込み済みのiPhone用URLをコピーしました！Safariで開いてホーム画面に追加してください');
+    }
+
+    function copySyncPairingCode() {
+      saveCloudConfigFromInputsSilently();
+      if (!hasRemoteCloudCredentials()) {
+        showToast('先にGist同期またはクラウドURLを設定してください', '⚠️');
+        return;
+      }
+      const code = buildSyncPairingCode();
+      copyTextFallback(code, '📱 iPhone連携コードをコピーしました！iPhone側で貼り付けてください');
+    }
+
+    function saveCloudConfigFromInputsSilently() {
+      const modeEl = document.getElementById('cloud-mode-select');
+      if (!modeEl) return;
+      cloudConfig.mode = modeEl.value;
+      cloudConfig.gistToken = document.getElementById('cfg-gist-token').value.trim() || cloudConfig.gistToken;
+      cloudConfig.gistId = document.getElementById('cfg-gist-id').value.trim() || cloudConfig.gistId;
+      cloudConfig.restUrl = document.getElementById('cfg-rest-url').value.trim() || cloudConfig.restUrl;
+      cloudConfig.restSecret = document.getElementById('cfg-rest-secret').value.trim() || cloudConfig.restSecret;
+      const pubEl = document.getElementById('cfg-published-url');
+      if (pubEl && pubEl.value.trim()) cloudConfig.publishedAppUrl = pubEl.value.trim();
+      saveCloudConfig();
+    }
+
+    function applySyncPairingCode(rawCodeInput = null, silentInit = false) {
+      const code = (rawCodeInput || document.getElementById('pairing-code-input')?.value || '').trim();
+      if (!code.startsWith('HC_SYNC_')) {
+        if (!silentInit) showToast('有効な連携コード（HC_SYNC_...）を入力してください', '⚠️');
+        return false;
+      }
+      try {
+        const b64 = code.slice('HC_SYNC_'.length);
+        const parsed = JSON.parse(decodeURIComponent(atob(b64)));
+        cloudConfig.mode = parsed.m || 'gist';
+        cloudConfig.gistToken = parsed.gt || '';
+        cloudConfig.gistId = parsed.gi || '';
+        cloudConfig.restUrl = parsed.ru || '';
+        cloudConfig.restSecret = parsed.rs || '';
+        if (parsed.pu) cloudConfig.publishedAppUrl = parsed.pu;
+        cloudConfig.autoSync = true;
+        saveCloudConfig();
+        if (!silentInit) {
+          renderSettingsView();
+          closeIphonePairingModal();
+          showToast('📱 クラウド同期設定を記憶しました！最新データを同期します...', '🎉');
+          syncNowWithCloud(false);
+        }
+        return true;
+      } catch (e) {
+        if (!silentInit) showToast('連携コードの解析に失敗しました', '⚠️');
+        return false;
+      }
+    }
+
+    function checkUrlHashForSyncPairing() {
+      const hash = window.location.hash || '';
+      const params = new URLSearchParams(window.location.search || '');
+      let code = '';
+      if (hash.startsWith('#sync_setup=')) {
+        code = decodeURIComponent(hash.slice('#sync_setup='.length));
+      } else if (params.get('sync_setup')) {
+        code = params.get('sync_setup');
+      }
+      if (code && code.startsWith('HC_SYNC_')) {
+        // Apply immediately before initial render & cloud sync!
+        // Keep #sync_setup=... in location.hash on HTTPS so iPhone "Add to Home Screen" permanently remembers it!
+        applySyncPairingCode(code, true);
+        if (window.location.protocol !== 'https:') {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+    }
+
+    function toggleQrCodePreview() {
+      saveCloudConfigFromInputsSilently();
+      updatePermanentBookmarkUrlUI();
+      const box = document.getElementById('pairing-qr-box');
+      if (!box.classList.contains('hidden')) {
+        box.classList.add('hidden');
+        return;
+      }
+      const permanentUrl = buildPermanentIphoneBookmarkUrl();
+      const code = hasRemoteCloudCredentials() ? buildSyncPairingCode() : '';
+      let qrTarget = '';
+      let caption = '';
+
+      if (permanentUrl && permanentUrl.startsWith('http')) {
+        qrTarget = permanentUrl;
+        caption = '📱 iPhoneのカメラで読み取ってSafariで開き、そのまま「ホーム画面に追加」するとデータ消失せず永久同期されます！';
+      } else if (code) {
+        qrTarget = code;
+        caption = '（公開URL未設定のため連携コードQRを表示中）「🚀 GitHub Pagesに公開」を押すとワンタップURLのQRになります';
+      } else {
+        showToast('先にGist同期を設定するか、「🚀 GitHub Pagesに公開」を実行してください', '⚠️');
+        return;
+      }
+
+      const qrImg = document.getElementById('pairing-qr-img');
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(qrTarget)}`;
+      document.getElementById('pairing-qr-caption').textContent = caption;
+      box.classList.remove('hidden');
+    }
+
+    function openIphonePairingModal() {
+      updatePermanentBookmarkUrlUI();
+      document.getElementById('iphone-pairing-modal').classList.remove('hidden');
+    }
+
+    function closeIphonePairingModal() {
+      document.getElementById('iphone-pairing-modal').classList.add('hidden');
+    }
+
+    // --- File System Access API (Local File Auto-Save for Desktop) ---
+    async function connectLocalAutoSaveFile() {
+      if (!window.showSaveFilePicker) {
+        showToast('このブラウザは直接ファイル保存APIに未対応のため、JSONダウンロードを実行します', '💾');
+        exportJsonFile();
+        return;
+      }
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: `habit-coach-data.json`,
+          types: [{
+            description: 'Habit Coach JSON Data',
+            accept: { 'application/json': ['.json'] }
+          }]
+        });
+        localFileHandle = handle;
+        await writeToLocalFileHandle(true);
+        updateFileSyncStatusUI();
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast('ファイル連携の設定に失敗しました', '⚠️');
+        }
+      }
+    }
+
+    async function openLocalFileAndLoad() {
+      if (!window.showOpenFilePicker) {
+        showToast('「設定」画面のJSONファイル読み込みボタンをご利用ください', '📂');
+        switchTab('settings');
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{
+            description: 'Habit Coach JSON Data',
+            accept: { 'application/json': ['.json'] }
+          }],
+          multiple: false
+        });
+        const file = await handle.getFile();
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+          throw new Error('Invalid schema');
+        }
+        localFileHandle = handle;
+        appData = {
+          updatedAt: parsed.updatedAt || Date.now(),
+          dayStartHour: typeof parsed.dayStartHour === 'number' ? parsed.dayStartHour : getDayStartHour(),
+          habits: parsed.habits,
+          logs: parsed.logs
+        };
+        saveAppData(true);
+        updateFileSyncStatusUI();
+        refreshAllViews();
+        showToast(`「${file.name}」を読み込み、自動保存先に設定しました！`, '📂');
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast('JSONファイルの読み込みに失敗しました', '⚠️');
+        }
+      }
+    }
+
+    async function writeToLocalFileHandle(showSuccessToast = false) {
+      if (!localFileHandle) return;
+      try {
+        const writable = await localFileHandle.createWritable();
+        const dataStr = JSON.stringify(getSafeExportPayload(), null, 2);
+        await writable.write(dataStr);
+        await writable.close();
+        updateFileSyncStatusUI();
+        if (showSuccessToast) {
+          showToast(`ローカルファイル「${localFileHandle.name}」に自動保存を設定しました！`, '💾');
+        }
+      } catch (err) {
+        console.error('Auto-save write failed:', err);
+      }
+    }
+
+    function saveToLocalFileNow() {
+      if (localFileHandle) {
+        writeToLocalFileHandle(true);
+      } else {
+        connectLocalAutoSaveFile();
+      }
+    }
+
+    function updateFileSyncStatusUI() {
+      const connected = Boolean(localFileHandle);
+      const name = connected ? localFileHandle.name : '';
+
+      ['file-sync-dot', 'settings-file-dot'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = connected
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0'
+          : 'w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0';
+      });
+
+      const fnEl = document.getElementById('file-sync-filename');
+      if (fnEl) {
+        fnEl.textContent = connected ? `📄 ${name} 自動保存中` : 'PCファイル保存: 未設定';
+      }
+
+      const stStatus = document.getElementById('settings-file-status');
+      const stName = document.getElementById('settings-file-name');
+      const btnNow = document.getElementById('btn-save-now');
+      if (stStatus && stName && btnNow) {
+        if (connected) {
+          stStatus.textContent = `現在：PCローカルファイルへ自動保存中 ✓`;
+          stName.textContent = `連携ファイル名: ${name}`;
+          btnNow.classList.remove('hidden');
+        } else {
+          stStatus.textContent = '現在：ブラウザ内保存（ファイル未連携）';
+          stName.textContent = '「自動保存先ファイルを新規設定」から保存先JSONを指定できます';
+          btnNow.classList.add('hidden');
+        }
+      }
+    }
+
+    // --- Compact Mode Toggle ---
+    function toggleCompactMode() {
+      isCompactMode = !isCompactMode;
+      try {
+        localStorage.setItem(STORAGE_KEY_COMPACT, String(isCompactMode));
+      } catch (e) {}
+      applyCompactModeUI();
+      showToast(isCompactMode ? '📱 スリム表示モードに切り替えました' : '🖥️ PCワイド表示モードに切り替えました', '✨');
+    }
+
+    function applyCompactModeUI() {
+      const indicator = document.getElementById('compact-mode-indicator');
+      const btnIcon = document.getElementById('header-compact-icon');
+      const btnText = document.getElementById('header-compact-text');
+
+      if (isCompactMode) {
+        document.body.classList.add('compact-mode');
+        if (indicator) indicator.classList.remove('hidden');
+        if (btnIcon) btnIcon.textContent = '🖥️';
+        if (btnText) btnText.textContent = 'ワイド表示に戻す';
+      } else {
+        document.body.classList.remove('compact-mode');
+        if (indicator) indicator.classList.add('hidden');
+        if (btnIcon) btnIcon.textContent = '📱';
+        if (btnText) btnText.textContent = 'スリム表示';
+      }
+    }
+
+    // --- Streak Calculation ---
+    function calculateHabitStreak(habit, refDateStr = getTodayStr()) {
+      const scheduledDays = new Set(habit.days || [0, 1, 2, 3, 4, 5, 6]);
+
+      let currentStreak = 0;
+      let cursor = refDateStr;
+
+      for (let i = 0; i < 365; i++) {
+        const dObj = parseDateStr(cursor);
+        const dow = dObj.getDay();
+        const isScheduled = scheduledDays.has(dow);
+        const dayLog = appData.logs[cursor]?.[habit.id];
+        const isCompleted = dayLog && (dayLog.status === 'ideal' || dayLog.status === 'min');
+
+        if (isCompleted) {
+          currentStreak++;
+        } else {
+          if (cursor === refDateStr) {
+          } else if (isScheduled) {
+            break;
+          }
+        }
+        cursor = addDays(cursor, -1);
+      }
+
+      let bestStreak = currentStreak;
+      let running = 0;
+      let scanCursor = addDays(refDateStr, -365);
+
+      for (let i = 0; i <= 365; i++) {
+        const dObj = parseDateStr(scanCursor);
+        const dow = dObj.getDay();
+        const isScheduled = scheduledDays.has(dow);
+        const dayLog = appData.logs[scanCursor]?.[habit.id];
+        const isCompleted = dayLog && (dayLog.status === 'ideal' || dayLog.status === 'min');
+
+        if (isCompleted) {
+          running++;
+          if (running > bestStreak) bestStreak = running;
+        } else if (isScheduled && scanCursor < refDateStr) {
+          running = 0;
+        }
+        scanCursor = addDays(scanCursor, 1);
+      }
+
+      return { currentStreak, bestStreak };
+    }
+
+    // --- Toast & Modals ---
+    function showToast(message, icon = '✓') {
+      const container = document.getElementById('toast-container');
+      document.getElementById('toast-icon').textContent = icon;
+      document.getElementById('toast-text').textContent = message;
+      container.classList.remove('opacity-0', '-translate-y-2');
+      container.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        container.classList.add('opacity-0', '-translate-y-2');
+        container.classList.remove('opacity-100', 'translate-y-0');
+      }, 2500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      const okBtn = document.getElementById('confirm-modal-ok-btn');
+      okBtn.onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function openShortcutsModal() {
+      document.getElementById('shortcuts-modal').classList.remove('hidden');
+    }
+
+    function closeShortcutsModal() {
+      document.getElementById('shortcuts-modal').classList.add('hidden');
+    }
+
+    // --- Navigation & Multi-Column Layout Switching ---
+    function switchTab(tabId) {
+      currentTab = tabId;
+
+      const titles = {
+        dashboard: 'ダッシュボード（今日＋カレンダー）',
+        today:     '今日の習慣',
+        calendar:  'カレンダー＆履歴',
+        ai:        'マルチAI 習慣コーチ',
+        settings:  '同期・設定・管理'
+      };
+      document.getElementById('top-bar-title').textContent = titles[tabId] || titles.dashboard;
+
+      ['dashboard', 'today', 'calendar', 'ai', 'settings'].forEach(t => {
+        const sideBtn = document.getElementById(`side-btn-${t}`);
+        const navBtn = document.getElementById(`nav-btn-${t}`);
+        if (t === tabId) {
+          if (sideBtn) {
+            sideBtn.className = 'w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-bold transition bg-indigo-600 text-white shadow-xs';
+          }
+          if (navBtn) {
+            navBtn.classList.remove('text-slate-400', 'font-medium');
+            navBtn.classList.add('text-indigo-600', 'font-bold');
+          }
+        } else {
+          if (sideBtn) {
+            sideBtn.className = 'w-full px-3 py-2.5 rounded-xl flex items-center justify-between text-xs font-medium text-slate-300 hover:bg-slate-800/60 transition';
+          }
+          if (navBtn) {
+            navBtn.classList.add('text-slate-400', 'font-medium');
+            navBtn.classList.remove('text-indigo-600', 'font-bold');
+          }
+        }
+      });
+
+      const viewMainCols = document.getElementById('view-main-columns');
+      const viewAi = document.getElementById('view-ai');
+      const viewSettings = document.getElementById('view-settings');
+      const primaryTodayCol = document.getElementById('primary-today-column');
+      const secondaryCalCol = document.getElementById('secondary-calendar-column');
+      const habitsGrid = document.getElementById('today-habits-list');
+      const filterBar = document.getElementById('category-filter-bar');
+      const dateNav = document.getElementById('header-date-nav');
+      const mobileDateNav = document.getElementById('mobile-date-nav');
+
+      viewMainCols.classList.add('hidden');
+      viewAi.classList.add('hidden');
+      viewSettings.classList.add('hidden');
+
+      if (tabId === 'dashboard' || tabId === 'today' || tabId === 'calendar') {
+        viewMainCols.classList.remove('hidden');
+        filterBar.classList.remove('hidden');
+        dateNav.classList.remove('sm:hidden');
+        if (mobileDateNav) mobileDateNav.classList.toggle('hidden', tabId === 'calendar');
+
+        if (tabId === 'dashboard') {
+          primaryTodayCol.classList.remove('hidden');
+          secondaryCalCol.classList.remove('hidden');
+          primaryTodayCol.className = 'xl:col-span-7 space-y-4';
+          secondaryCalCol.className = 'xl:col-span-5 space-y-4';
+          habitsGrid.className = 'habits-cards-grid grid grid-cols-1 gap-3.5';
+        } else if (tabId === 'today') {
+          primaryTodayCol.classList.remove('hidden');
+          secondaryCalCol.classList.add('hidden');
+          primaryTodayCol.className = 'xl:col-span-12 space-y-4';
+          habitsGrid.className = 'habits-cards-grid grid grid-cols-1 md:grid-cols-2 gap-4';
+        } else if (tabId === 'calendar') {
+          primaryTodayCol.classList.add('hidden');
+          secondaryCalCol.classList.remove('hidden');
+          secondaryCalCol.className = 'xl:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start';
+        }
+        renderTodayView();
+        renderCalendarView();
+      } else if (tabId === 'ai') {
+        viewAi.classList.remove('hidden');
+        filterBar.classList.add('hidden');
+        if (mobileDateNav) mobileDateNav.classList.add('hidden');
+        updateAiPreviewStats();
+      } else if (tabId === 'settings') {
+        viewSettings.classList.remove('hidden');
+        filterBar.classList.add('hidden');
+        if (mobileDateNav) mobileDateNav.classList.add('hidden');
+        renderSettingsView();
+      }
+    }
+
+    function renderCategoryFilterBar() {
+      const container = document.getElementById('category-filter-bar');
+      const sideContainer = document.getElementById('sidebar-category-list');
+
+      container.innerHTML = Object.values(CATEGORIES).map(cat => {
+        const active = currentCategoryFilter === cat.id;
+        return `
+          <button onclick="setCategoryFilter('${cat.id}')"
+            class="min-h-[34px] px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition flex items-center gap-1.5 ${
+              active
+                ? 'bg-slate-900 text-white shadow-2xs'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
+            }">
+            <span>${cat.icon}</span>
+            <span>${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      if (sideContainer) {
+        sideContainer.innerHTML = Object.values(CATEGORIES).map(cat => {
+          const active = currentCategoryFilter === cat.id;
+          const count = cat.id === 'all'
+            ? appData.habits.length
+            : appData.habits.filter(h => h.category === cat.id).length;
+          return `
+            <button onclick="setCategoryFilter('${cat.id}')"
+              class="w-full px-3 py-2 rounded-xl flex items-center justify-between text-xs transition ${
+                active
+                  ? 'bg-slate-800 text-white font-bold'
+                  : 'text-slate-400 hover:bg-slate-800/40 hover:text-slate-200'
+              }">
+              <span class="flex items-center gap-2">
+                <span>${cat.icon}</span>
+                <span>${cat.label}</span>
+              </span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-400">${count}</span>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    function setCategoryFilter(catId) {
+      currentCategoryFilter = catId;
+      renderCategoryFilterBar();
+      renderTodayView();
+      renderCalendarView();
+    }
+
+    function refreshAllViews() {
+      renderCategoryFilterBar();
+      renderTodayView();
+      renderCalendarView();
+      renderSettingsView();
+      updateAiPreviewStats();
+    }
+
+    // --- Today View & Habit Card Actions ---
+    function shiftSelectedDate(delta) {
+      selectedDateStr = addDays(selectedDateStr, delta);
+      calendarSelectedDateStr = selectedDateStr;
+      const d = parseDateStr(selectedDateStr);
+      calendarYear = d.getFullYear();
+      calendarMonth = d.getMonth();
+      renderTodayView();
+      renderCalendarView();
+    }
+
+    function jumpToToday() {
+      selectedDateStr = getTodayStr();
+      calendarSelectedDateStr = selectedDateStr;
+      const d = parseDateStr(selectedDateStr);
+      calendarYear = d.getFullYear();
+      calendarMonth = d.getMonth();
+      renderTodayView();
+      renderCalendarView();
+      showToast('今日の日付に移動しました', '📅');
+    }
+
+    function toggleRestDaySection() {
+      showRestDayHabits = !showRestDayHabits;
+      renderTodayView();
+    }
+
+    function toggleHabitStatus(dateStr, habitId, targetStatus) {
+      if (!appData.logs[dateStr]) appData.logs[dateStr] = {};
+      const existing = appData.logs[dateStr][habitId] || { status: null, memo: '' };
+
+      if (existing.status === targetStatus) {
+        existing.status = null;
+        showToast('未完了に戻しました', '↩️');
+      } else {
+        existing.status = targetStatus;
+        if (targetStatus === 'ideal') {
+          showToast('✨ 理想目標を達成！素晴らしい！', '🎉');
+        } else {
+          showToast('🌱 最低ライン達成！ストリーク継続！', '🔥');
+        }
+      }
+
+      appData.logs[dateStr][habitId] = existing;
+      saveAppData(true);
+
+      renderTodayView();
+      renderCalendarView();
+    }
+
+    function toggleMemoDrawer(habitId) {
+      if (openMemoHabitIds.has(habitId)) {
+        openMemoHabitIds.delete(habitId);
+      } else {
+        openMemoHabitIds.add(habitId);
+      }
+      renderTodayView();
+    }
+
+    function saveHabitMemo(dateStr, habitId, inputId) {
+      const el = document.getElementById(inputId);
+      if (!el) return;
+      const val = el.value.trim();
+      if (!appData.logs[dateStr]) appData.logs[dateStr] = {};
+      if (!appData.logs[dateStr][habitId]) {
+        appData.logs[dateStr][habitId] = { status: null, memo: '' };
+      }
+      appData.logs[dateStr][habitId].memo = val;
+      saveAppData(true);
+      showToast('一言メモを保存しました', '📝');
+      renderTodayView();
+      renderCalendarView();
+    }
+
+    function renderHabitCardHTML(habit, dateStr, isRestDay, shortcutNum = null) {
+      const cat = CATEGORIES[habit.category] || CATEGORIES.life;
+      const log = appData.logs[dateStr]?.[habit.id] || { status: null, memo: '' };
+      const { currentStreak, bestStreak } = calculateHabitStreak(habit, getTodayStr());
+      const isMemoOpen = openMemoHabitIds.has(habit.id) || Boolean(log.memo);
+
+      let cardBorder = 'border-slate-200/90 bg-white';
+      if (log.status === 'ideal') {
+        cardBorder = 'border-emerald-400 bg-emerald-50/25';
+      } else if (log.status === 'min') {
+        cardBorder = 'border-teal-400 bg-teal-50/25';
+      }
+
+      const weekdayText = (habit.days?.length === 7)
+        ? '毎日'
+        : (habit.days || []).map(d => WEEKDAY_NAMES[d]).join('・');
+
+      const shortcutBadge = (shortcutNum && shortcutNum <= 9)
+        ? `<kbd class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded bg-slate-100 text-slate-500 border border-slate-200 font-bold" title="キーボードの ${shortcutNum} で理想達成 / Shift+${shortcutNum} で最低ライン達成">${shortcutNum}</kbd>`
+        : '';
+
+      return `
+        <div class="rounded-2xl p-4 border ${cardBorder} shadow-2xs transition-all space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${shortcutBadge}
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${cat.badgeBg} ${cat.badgeText}">
+                  ${cat.icon} ${cat.label}
+                </span>
+                <span class="text-[11px] text-slate-400 font-medium">(${weekdayText})</span>
+                ${isRestDay ? `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 text-slate-600">🛌 休息日</span>` : ''}
+              </div>
+              <h3 class="text-base font-extrabold text-slate-900 leading-snug">${escapeHtml(habit.title)}</h3>
+            </div>
+
+            <div class="shrink-0 text-right bg-amber-50 border border-amber-200/80 px-2.5 py-1 rounded-xl">
+              <div class="text-xs font-extrabold text-amber-700 flex items-center gap-0.5 justify-end">
+                <span>🔥</span>
+                <span>${currentStreak}日連続</span>
+              </div>
+              <div class="text-[10px] text-amber-600/80 font-medium">最高 ${bestStreak}日</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+              <div class="font-bold text-emerald-900 flex items-center gap-1 mb-0.5">
+                <span>✨ 理想の目標</span>
+              </div>
+              <p class="text-emerald-950 font-medium leading-relaxed">${escapeHtml(habit.idealGoal)}</p>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-50/70 border border-teal-200/70">
+              <div class="font-bold text-teal-900 flex items-center gap-1 mb-0.5">
+                <span>🌱 最低ライン</span>
+              </div>
+              <p class="text-teal-950 font-medium leading-relaxed">${escapeHtml(habit.minGoal)}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="toggleHabitStatus('${dateStr}', '${habit.id}', 'ideal')"
+              class="min-h-[46px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                log.status === 'ideal'
+                  ? 'bg-emerald-600 text-white shadow-xs animate-pop'
+                  : 'bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200'
+              }">
+              <span>✨</span>
+              <span>${log.status === 'ideal' ? '理想達成済 ✓' : '理想達成'}</span>
+            </button>
+
+            <button onclick="toggleHabitStatus('${dateStr}', '${habit.id}', 'min')"
+              class="min-h-[46px] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition active:scale-95 ${
+                log.status === 'min'
+                  ? 'bg-teal-500 text-white shadow-xs animate-pop'
+                  : 'bg-slate-100 hover:bg-teal-50 text-slate-700 hover:text-teal-800 border border-slate-200'
+              }">
+              <span>🌱</span>
+              <span>${log.status === 'min' ? '最低ライン済 ✓' : '最低ライン達成'}</span>
+            </button>
+          </div>
+
+          <div class="pt-1 border-t border-slate-100 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <button onclick="toggleMemoDrawer('${habit.id}')" class="min-h-[34px] text-xs font-semibold text-slate-500 hover:text-indigo-600 flex items-center gap-1">
+                <span>📝</span>
+                <span>${log.memo ? '一言メモを編集' : '一言メモを残す（重量・ページ数・曲目など）'}</span>
+              </button>
+              <button onclick="openHabitModal('${habit.id}')" class="text-[11px] text-slate-400 hover:text-slate-600 px-2 py-1">
+                編集
+              </button>
+            </div>
+
+            ${isMemoOpen ? `
+              <div class="flex items-center gap-2">
+                <input type="text" id="memo-input-${habit.id}" value="${escapeHtml(log.memo || '')}"
+                  placeholder="例: Tp チコヴィッツ+Concert Etude / FINAC講義1本 / ベンチ80kg"
+                  onkeydown="if(event.key==='Enter'){saveHabitMemo('${dateStr}', '${habit.id}', 'memo-input-${habit.id}')}"
+                  class="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <button onclick="saveHabitMemo('${dateStr}', '${habit.id}', 'memo-input-${habit.id}')"
+                  class="min-h-[42px] px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shrink-0">
+                  保存
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function getScheduledHabitsForDate(dateStr) {
+      const dow = parseDateStr(dateStr).getDay();
+      const sortedHabits = [...appData.habits].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const filteredHabits = sortedHabits.filter(h => currentCategoryFilter === 'all' || h.category === currentCategoryFilter);
+      return filteredHabits.filter(h => (h.days || [0,1,2,3,4,5,6]).includes(dow));
+    }
+
+    function renderTodayView() {
+      const todayStr = getTodayStr();
+      if (!selectedDateStr) selectedDateStr = todayStr;
+
+      const dispDate = formatDisplayDate(selectedDateStr);
+      document.getElementById('selected-date-label').textContent = dispDate;
+      const mLabel = document.getElementById('mobile-selected-date-label');
+      if (mLabel) mLabel.textContent = dispDate;
+
+      const badge = document.getElementById('selected-date-badge');
+      const resetBtn = document.getElementById('reset-today-btn');
+      const mBadge = document.getElementById('mobile-selected-date-badge');
+      const mReset = document.getElementById('mobile-reset-today-btn');
+
+      if (selectedDateStr === todayStr) {
+        const rolloverHour = getDayStartHour();
+        const realHour = new Date().getHours();
+        const isLateNightBeforeRollover = rolloverHour > 0 && realHour < rolloverHour;
+        const todayBadgeText = isLateNightBeforeRollover ? `今日 (🌙${rolloverHour}時まで)` : '今日';
+        badge.textContent = todayBadgeText;
+        badge.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-indigo-100 text-indigo-700';
+        resetBtn.classList.add('hidden');
+        if (mBadge) {
+          mBadge.textContent = todayBadgeText;
+          mBadge.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-indigo-50 text-indigo-700';
+        }
+        if (mReset) mReset.classList.add('hidden');
+      } else {
+        const diff = Math.round((parseDateStr(selectedDateStr) - parseDateStr(todayStr)) / 86400000);
+        const diffText = diff > 0 ? `${diff}日後` : `${Math.abs(diff)}日前`;
+        badge.textContent = diffText;
+        badge.className = 'px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-amber-100 text-amber-800';
+        resetBtn.classList.remove('hidden');
+        if (mBadge) {
+          mBadge.textContent = diffText;
+          mBadge.className = 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-amber-50 text-amber-700';
+        }
+        if (mReset) mReset.classList.remove('hidden');
+      }
+
+      const filterIndicator = document.getElementById('today-filter-indicator');
+      if (currentCategoryFilter === 'all') {
+        filterIndicator.classList.add('hidden');
+      } else {
+        const c = CATEGORIES[currentCategoryFilter];
+        filterIndicator.textContent = `${c.icon} ${c.label}`;
+        filterIndicator.classList.remove('hidden');
+      }
+
+      const dow = parseDateStr(selectedDateStr).getDay();
+      const sortedHabits = [...appData.habits].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const filteredHabits = sortedHabits.filter(h => currentCategoryFilter === 'all' || h.category === currentCategoryFilter);
+
+      const scheduledHabits = filteredHabits.filter(h => (h.days || [0,1,2,3,4,5,6]).includes(dow));
+      const restDayHabits = filteredHabits.filter(h => !(h.days || [0,1,2,3,4,5,6]).includes(dow));
+
+      let idealCount = 0;
+      let minCount = 0;
+      scheduledHabits.forEach(h => {
+        const st = appData.logs[selectedDateStr]?.[h.id]?.status;
+        if (st === 'ideal') idealCount++;
+        if (st === 'min') minCount++;
+      });
+
+      const totalScheduled = scheduledHabits.length;
+      const totalDone = idealCount + minCount;
+      const pct = totalScheduled > 0 ? Math.round((totalDone / totalScheduled) * 100) : 0;
+      const idealPct = totalScheduled > 0 ? (idealCount / totalScheduled) * 100 : 0;
+      const minPct = totalScheduled > 0 ? (minCount / totalScheduled) * 100 : 0;
+
+      document.getElementById('today-progress-fraction').textContent = `${totalDone} / ${totalScheduled} 完了`;
+      document.getElementById('today-progress-percent').textContent = `(${pct}%)`;
+      document.getElementById('progress-bar-ideal').style.width = `${idealPct}%`;
+      document.getElementById('progress-bar-min').style.width = `${minPct}%`;
+      document.getElementById('count-ideal').textContent = idealCount;
+      document.getElementById('count-min').textContent = minCount;
+
+      const listEl = document.getElementById('today-habits-list');
+      if (scheduledHabits.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 text-center border border-slate-200/80 space-y-2 col-span-full">
+            <div class="text-2xl">🌿</div>
+            <p class="text-sm font-bold text-slate-700">この日に予定されている習慣はありません</p>
+            <p class="text-xs text-slate-500">休息日としてゆっくり休むか、「＋習慣追加」から登録できます。</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = scheduledHabits.map((h, i) => renderHabitCardHTML(h, selectedDateStr, false, i + 1)).join('');
+      }
+
+      const restWrapper = document.getElementById('rest-day-habits-wrapper');
+      const restListEl = document.getElementById('rest-day-habits-list');
+      if (restDayHabits.length > 0) {
+        restWrapper.classList.remove('hidden');
+        document.getElementById('rest-day-toggle-label').textContent = `🛌 今日が休息日の習慣 (${restDayHabits.length}件・記録しなくても連続記録は途切れません)`;
+        document.getElementById('rest-day-toggle-icon').textContent = showRestDayHabits ? '▲' : '▼';
+        if (showRestDayHabits) {
+          restListEl.classList.remove('hidden');
+          restListEl.innerHTML = restDayHabits.map(h => renderHabitCardHTML(h, selectedDateStr, true)).join('');
+        } else {
+          restListEl.classList.add('hidden');
+        }
+      } else {
+        restWrapper.classList.add('hidden');
+      }
+    }
+
+    // --- Calendar View Rendering ---
+    function changeCalendarMonth(delta) {
+      calendarMonth += delta;
+      if (calendarMonth < 0) {
+        calendarMonth = 11;
+        calendarYear--;
+      } else if (calendarMonth > 11) {
+        calendarMonth = 0;
+        calendarYear++;
+      }
+      renderCalendarView();
+    }
+
+    function resetCalendarToCurrentMonth() {
+      jumpToToday();
+    }
+
+    function selectCalendarDate(dateStr) {
+      calendarSelectedDateStr = dateStr;
+      selectedDateStr = dateStr;
+      renderTodayView();
+      renderCalendarView();
+    }
+
+    function clearSelectedDateLogs() {
+      const targetDate = calendarSelectedDateStr || selectedDateStr || getTodayStr();
+      if (!appData.logs[targetDate] || Object.keys(appData.logs[targetDate]).length === 0) {
+        showToast(`${formatDisplayDate(targetDate)} には消去する記録がありません`, 'ℹ️');
+        return;
+      }
+      openConfirmModal(
+        'この日の記録を消去',
+        `${formatDisplayDate(targetDate)} の達成記録とメモをすべて消去しますか？`,
+        () => {
+          delete appData.logs[targetDate];
+          saveAppData(true);
+          refreshAllViews();
+          showToast(`${formatDisplayDate(targetDate)} の記録を消去しました`, '🗑️');
+        }
+      );
+    }
+
+    function renderCalendarView() {
+      const todayStr = getTodayStr();
+      if (!calendarSelectedDateStr) calendarSelectedDateStr = selectedDateStr || todayStr;
+
+      document.getElementById('calendar-month-title').textContent = `${calendarYear}年 ${calendarMonth + 1}月`;
+
+      const firstDay = new Date(calendarYear, calendarMonth, 1);
+      const startDow = firstDay.getDay();
+      const daysInMonth = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+
+      const filteredHabits = appData.habits.filter(h => currentCategoryFilter === 'all' || h.category === currentCategoryFilter);
+
+      let cellsHtml = '';
+      for (let i = 0; i < startDow; i++) {
+        cellsHtml += `<div class="h-12 rounded-xl bg-transparent"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dObj = new Date(calendarYear, calendarMonth, day);
+        const dStr = formatDateStr(dObj);
+        const dow = dObj.getDay();
+
+        const scheduled = filteredHabits.filter(h => (h.days || [0,1,2,3,4,5,6]).includes(dow));
+        let idealC = 0;
+        let minC = 0;
+        let hasMemo = false;
+
+        filteredHabits.forEach(h => {
+          const entry = appData.logs[dStr]?.[h.id];
+          if (entry?.memo) hasMemo = true;
+        });
+
+        scheduled.forEach(h => {
+          const st = appData.logs[dStr]?.[h.id]?.status;
+          if (st === 'ideal') idealC++;
+          else if (st === 'min') minC++;
+        });
+
+        const totalDone = idealC + minC;
+        let cellStyle = 'bg-slate-50 text-slate-700 border border-slate-200/70 hover:border-indigo-300';
+
+        if (scheduled.length === 0) {
+          cellStyle = 'bg-white text-slate-400 border border-dashed border-slate-200';
+        } else if (totalDone === scheduled.length && minC === 0) {
+          cellStyle = 'bg-emerald-600 text-white font-bold shadow-2xs';
+        } else if (totalDone === scheduled.length) {
+          cellStyle = 'bg-teal-100 text-teal-950 border border-teal-400 font-bold';
+        } else if (totalDone > 0) {
+          cellStyle = 'bg-amber-100 text-amber-950 border border-amber-300 font-semibold';
+        } else if (dStr < todayStr) {
+          cellStyle = 'bg-slate-100 text-slate-400 border border-slate-200';
+        }
+
+        const isSelected = dStr === calendarSelectedDateStr;
+        const ringClass = isSelected ? 'ring-2 ring-indigo-600 ring-offset-1' : '';
+
+        cellsHtml += `
+          <button onclick="selectCalendarDate('${dStr}')"
+            class="h-12 rounded-xl flex flex-col items-center justify-center relative transition active:scale-95 ${cellStyle} ${ringClass}">
+            <span class="text-xs leading-none">${day}</span>
+            ${scheduled.length > 0 ? `<span class="text-[9px] mt-1 opacity-85">${totalDone}/${scheduled.length}</span>` : `<span class="text-[9px] mt-1 opacity-60">休</span>`}
+            ${hasMemo ? `<span class="w-1.5 h-1.5 rounded-full ${totalDone === scheduled.length && minC === 0 && scheduled.length > 0 ? 'bg-white' : 'bg-indigo-500'} absolute top-1 right-1"></span>` : ''}
+          </button>
+        `;
+      }
+
+      document.getElementById('calendar-grid').innerHTML = cellsHtml;
+
+      document.getElementById('calendar-detail-date').textContent = `${formatDisplayDate(calendarSelectedDateStr)} の記録一覧`;
+      const selDow = parseDateStr(calendarSelectedDateStr).getDay();
+      const sortedHabits = [...filteredHabits].sort((a, b) => (a.order || 0) - (b.order || 0));
+
+      const detailListEl = document.getElementById('calendar-detail-list');
+      if (sortedHabits.length === 0) {
+        detailListEl.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">対象の習慣がありません</p>`;
+        return;
+      }
+
+      detailListEl.innerHTML = sortedHabits.map(h => {
+        const cat = CATEGORIES[h.category] || CATEGORIES.life;
+        const isScheduled = (h.days || [0,1,2,3,4,5,6]).includes(selDow);
+        const log = appData.logs[calendarSelectedDateStr]?.[h.id] || { status: null, memo: '' };
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-xs">${cat.icon}</span>
+                <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(h.title)}</span>
+                ${!isScheduled ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">休息日</span>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="toggleHabitStatus('${calendarSelectedDateStr}', '${h.id}', 'ideal')"
+                  class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    log.status === 'ideal' ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-600 hover:bg-emerald-50'
+                  }">
+                  ✨ 理想
+                </button>
+                <button onclick="toggleHabitStatus('${calendarSelectedDateStr}', '${h.id}', 'min')"
+                  class="min-h-[34px] px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+                    log.status === 'min' ? 'bg-teal-500 text-white' : 'bg-white border border-slate-300 text-slate-600 hover:bg-teal-50'
+                  }">
+                  🌱 最低
+                </button>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="text" id="cal-memo-${h.id}" value="${escapeHtml(log.memo || '')}"
+                placeholder="一言メモを入力..."
+                onkeydown="if(event.key==='Enter'){saveHabitMemo('${calendarSelectedDateStr}', '${h.id}', 'cal-memo-${h.id}')}"
+                class="flex-1 min-h-[38px] px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs text-slate-800">
+              <button onclick="saveHabitMemo('${calendarSelectedDateStr}', '${h.id}', 'cal-memo-${h.id}')"
+                class="min-h-[38px] px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[11px] font-bold">
+                保存
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // --- Multi-AI Coach & Prompt Generator ---
+    function handleProviderChange() {
+      const sel = document.getElementById('ai-provider-select').value;
+      aiConfig.selectedProvider = sel;
+      saveAiConfig();
+      updateAiPreviewStats();
+    }
+
+    function buildHabitAnalysisData() {
+      const daysCount = parseInt(document.getElementById('ai-period-select').value, 10) || 7;
+      const categoryFilter = document.getElementById('ai-category-select').value;
+      const tone = document.getElementById('ai-tone-select').value;
+      const todayStr = getTodayStr();
+
+      const targetHabits = appData.habits
+        .filter(h => categoryFilter === 'all' || h.category === categoryFilter)
+        .sort((a, b) => (a.order || 0) - (b.order || 0));
+
+      let totalScheduledCount = 0;
+      let totalIdealCount = 0;
+      let totalMinCount = 0;
+      const memoEntries = [];
+
+      const habitSummaries = targetHabits.map(h => {
+        let scheduled = 0;
+        let ideal = 0;
+        let min = 0;
+        const missedWeekdays = {};
+
+        for (let i = -(daysCount - 1); i <= 0; i++) {
+          const dStr = addDays(todayStr, i);
+          const dow = parseDateStr(dStr).getDay();
+          const isSched = (h.days || [0,1,2,3,4,5,6]).includes(dow);
+          const log = appData.logs[dStr]?.[h.id];
+
+          if (isSched) {
+            scheduled++;
+            totalScheduledCount++;
+            if (log?.status === 'ideal') {
+              ideal++;
+              totalIdealCount++;
+            } else if (log?.status === 'min') {
+              min++;
+              totalMinCount++;
+            } else if (dStr < todayStr) {
+              const wName = WEEKDAY_NAMES[dow];
+              missedWeekdays[wName] = (missedWeekdays[wName] || 0) + 1;
+            }
+          } else if (log?.status === 'ideal' || log?.status === 'min') {
+            if (log.status === 'ideal') ideal++;
+            if (log.status === 'min') min++;
+          }
+
+          if (log?.memo) {
+            memoEntries.push({
+              date: dStr,
+              dow: WEEKDAY_NAMES[dow],
+              habitTitle: h.title,
+              status: log.status === 'ideal' ? '理想達成' : log.status === 'min' ? '最低ライン達成' : 'メモのみ',
+              memo: log.memo
+            });
+          }
+        }
+
+        const { currentStreak, bestStreak } = calculateHabitStreak(h, todayStr);
+        const done = ideal + min;
+        const rate = scheduled > 0 ? Math.round((done / scheduled) * 100) : 100;
+
+        return {
+          habit: h,
+          scheduled,
+          ideal,
+          min,
+          done,
+          rate,
+          currentStreak,
+          bestStreak,
+          missedWeekdays
+        };
+      });
+
+      const overallDone = totalIdealCount + totalMinCount;
+      const overallRate = totalScheduledCount > 0 ? Math.round((overallDone / totalScheduledCount) * 100) : 0;
+
+      const toneInstructions = {
+        balanced: '温かく肯定的な伴走コーチとして、できている点をしっかり褒めつつ、論理的で実践しやすい改善案を提案してください。',
+        analytical: 'データ重視の冷静な習慣化アナリストとして、数値・曜日傾向・達成比率から客観的にボトルネックと対策を提示してください。',
+        energetic: '熱血かつポジティブなパーソナルトレーナーとして、エネルギーが湧く言葉でモチベーションを高めながら次の一手を提案してください。'
+      };
+
+      const systemPrompt = `あなたは行動科学と習慣化メソッド（2段階目標設定：理想目標と最低ライン）に精通したパーソナルAIコーチです。
+${toneInstructions[tone] || toneInstructions.balanced}
+
+以下の4つの見出し構成で、読みやすく具体的なフィードバックを作成してください：
+1. 【全体の評価と継続の強み】（達成率やストリークのデータを根拠に評価）
+2. 【理想と最低ラインのバランス・曜日別ボトルネック分析】（最低ライン達成に偏っている習慣や、途切れやすい曜日の分析）
+3. 【ハードル再設計の提案】（未達成が多い、または最低ラインばかりの習慣に対する目標調整案）
+4. 【一言メモを踏まえた来週の具体的アクション3選】（勉強の進捗、筋トレの重量、楽器の練習内容などのメモ履歴を踏まえた具体的なアドバイス）`;
+
+      const habitLines = habitSummaries.map(s => {
+        const missedStr = Object.keys(s.missedWeekdays).length > 0
+          ? `未達成が目立つ曜日: ${Object.entries(s.missedWeekdays).map(([k,v]) => `${k}曜(${v}回)`).join('・')}`
+          : '未達成曜日なし';
+        return `- 【${s.habit.title}】(${CATEGORIES[s.habit.category]?.label || ''})
+  ・理想目標: ${s.habit.idealGoal} / 最低ライン: ${s.habit.minGoal}
+  ・期間達成率: ${s.rate}% (${s.done}/${s.scheduled}日達成 | 内訳: ✨理想 ${s.ideal}回, 🌱最低ライン ${s.min}回)
+  ・現在の連続記録: ${s.currentStreak}日 (最高 ${s.bestStreak}日) / ${missedStr}`;
+      }).join('\n');
+
+      const memoLines = memoEntries.length > 0
+        ? memoEntries.map(m => `- ${m.date}(${m.dow}) [${m.habitTitle} / ${m.status}]: ${m.memo}`).join('\n')
+        : '- 期間内の一言メモ記録なし';
+
+      const userPrompt = `# 習慣化データの振り返り依頼（直近${daysCount}日間）
+全体達成率: ${overallRate}%（予定 ${totalScheduledCount}回中 ${overallDone}回達成 / ✨理想達成: ${totalIdealCount}回, 🌱最低ライン達成: ${totalMinCount}回）
+
+## 各習慣の達成データ
+${habitLines}
+
+## 日々の記録・一言メモ履歴
+${memoLines}`;
+
+      return {
+        daysCount,
+        overallRate,
+        totalScheduledCount,
+        overallDone,
+        totalIdealCount,
+        totalMinCount,
+        memoCount: memoEntries.length,
+        systemPrompt,
+        userPrompt,
+        fullPromptText: `${systemPrompt}\n\n---\n\n${userPrompt}`
+      };
+    }
+
+    function updateAiPreviewStats() {
+      const data = buildHabitAnalysisData();
+      const previewEl = document.getElementById('ai-stats-preview');
+
+      const providerNames = {
+        gemini: `Google Gemini (${aiConfig.geminiModel || 'gemini-2.5-flash'})`,
+        openai: `OpenAI (${aiConfig.openaiModel || 'gpt-4o'})`,
+        claude: `Anthropic Claude (${aiConfig.claudeModel || 'claude-sonnet-4-5'})`,
+        custom: `カスタムAI (${aiConfig.customModel || '未設定'})`
+      };
+
+      const selProvider = document.getElementById('ai-provider-select').value;
+      document.getElementById('btn-run-ai-label').textContent = `${providerNames[selProvider]} でフィードバックを生成`;
+
+      previewEl.innerHTML = `
+        <div class="flex items-center justify-between font-bold text-slate-800">
+          <span>📊 直近${data.daysCount}日間の集計プレビュー</span>
+          <span class="text-indigo-600 text-sm">達成率 ${data.overallRate}% (${data.overallDone}/${data.totalScheduledCount})</span>
+        </div>
+        <div class="flex flex-wrap gap-3 text-slate-600 pt-0.5">
+          <span>✨ 理想達成: <strong>${data.totalIdealCount}回</strong></span>
+          <span>🌱 最低ライン達成: <strong>${data.totalMinCount}回</strong></span>
+          <span>📝 一言メモ: <strong>${data.memoCount}件</strong></span>
+        </div>
+      `;
+
+      document.getElementById('ai-prompt-preview-textarea').value = data.fullPromptText;
+    }
+
+    function copyTextFallback(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(successMsg, '📋');
+        }).catch(() => {
+          legacyCopy(text, successMsg);
+        });
+      } else {
+        legacyCopy(text, successMsg);
+      }
+    }
+
+    function legacyCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (e) {
+        showToast('コピーに失敗しました。テキスト欄から手動でコピーしてください', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyPromptToClipboard() {
+      const text = document.getElementById('ai-prompt-preview-textarea').value;
+      copyTextFallback(text, '分析用プロンプトをコピーしました！AIアプリ等にそのまま貼り付けられます');
+    }
+
+    function copyAiResultText() {
+      const bodyEl = document.getElementById('ai-response-body');
+      copyTextFallback(bodyEl.innerText, 'AIフィードバック結果をコピーしました');
+    }
+
+    async function generateAiFeedback() {
+      const provider = document.getElementById('ai-provider-select').value;
+      const analysis = buildHabitAnalysisData();
+      const btn = document.getElementById('btn-run-ai');
+      const bodyEl = document.getElementById('ai-response-body');
+      const metaEl = document.getElementById('ai-response-meta');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+      const originalLabel = document.getElementById('btn-run-ai-label').textContent;
+      document.getElementById('btn-run-ai-label').textContent = 'AIが習慣データを分析中...';
+
+      bodyEl.innerHTML = `
+        <div class="py-16 flex flex-col items-center justify-center gap-3 text-slate-500">
+          <div class="w-7 h-7 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
+          <p class="text-xs font-semibold">達成記録と一言メモを分析しています...</p>
+        </div>
+      `;
+
+      try {
+        let replyText = '';
+        let usedModelLabel = '';
+
+        if (provider === 'gemini') {
+          const userKey = (aiConfig.geminiKey || '').trim();
+          const preferredModel = (aiConfig.geminiModel || 'gemini-2.5-flash').trim();
+          if (!userKey) {
+            throw new Error('Gemini APIキーが未設定です。「設定」画面でAPIキーを入力するか、「📋 分析用プロンプトをコピー」ボタンをご利用ください。');
+          }
+          usedModelLabel = `Google Gemini (${preferredModel})`;
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(preferredModel)}:generateContent?key=${encodeURIComponent(userKey)}`;
+
+          const payload = {
+            contents: [{ parts: [{ text: analysis.userPrompt }] }],
+            systemInstruction: { parts: [{ text: analysis.systemPrompt }] }
+          };
+
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`Gemini API エラー (${res.status}): ${errText.slice(0, 140)}`);
+          }
+          const json = await res.json();
+          replyText = json?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+        } else if (provider === 'openai') {
+          const key = (aiConfig.openaiKey || '').trim();
+          const model = (aiConfig.openaiModel || 'gpt-4o').trim();
+          if (!key) {
+            throw new Error('OpenAI APIキーが未設定です。「設定」画面でAPIキーを入力するか、「分析用プロンプトをコピー」ボタンをご利用ください。');
+          }
+          usedModelLabel = `OpenAI (${model})`;
+          const res = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${key}`
+            },
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: 'system', content: analysis.systemPrompt },
+                { role: 'user', content: analysis.userPrompt }
+              ]
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`OpenAI API エラー (${res.status}): ${errText.slice(0, 140)}`);
+          }
+          const json = await res.json();
+          replyText = json?.choices?.[0]?.message?.content || '';
+
+        } else if (provider === 'claude') {
+          const key = (aiConfig.claudeKey || '').trim();
+          const model = (aiConfig.claudeModel || 'claude-sonnet-4-5').trim();
+          if (!key) {
+            throw new Error('Anthropic APIキーが未設定です。「設定」画面でAPIキーを入力するか、「分析用プロンプトをコピー」ボタンをご利用ください。');
+          }
+          usedModelLabel = `Anthropic Claude (${model})`;
+          const res = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-api-key': key,
+              'anthropic-version': '2023-06-01',
+              'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+              model,
+              max_tokens: 2048,
+              system: analysis.systemPrompt,
+              messages: [
+                { role: 'user', content: analysis.userPrompt }
+              ]
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`Claude API エラー (${res.status}): ${errText.slice(0, 140)}`);
+          }
+          const json = await res.json();
+          const textBlocks = (json?.content || []).filter(b => b.type === 'text').map(b => b.text);
+          replyText = textBlocks.join('\n\n');
+
+        } else if (provider === 'custom') {
+          const url = (aiConfig.customUrl || '').trim();
+          const key = (aiConfig.customKey || '').trim();
+          const model = (aiConfig.customModel || '').trim();
+          if (!url) {
+            throw new Error('カスタムエンドポイントURLが未設定です。「設定」画面で設定してください。');
+          }
+          usedModelLabel = `Custom AI (${model || 'custom'})`;
+          const headers = { 'Content-Type': 'application/json' };
+          if (key) headers['Authorization'] = `Bearer ${key}`;
+
+          const res = await fetch(url, {
+            method: 'POST',
+            headers,
+            body: JSON.stringify({
+              model,
+              messages: [
+                { role: 'system', content: analysis.systemPrompt },
+                { role: 'user', content: analysis.userPrompt }
+              ]
+            })
+          });
+          if (!res.ok) {
+            const errText = await res.text();
+            throw new Error(`カスタムAPI エラー (${res.status}): ${errText.slice(0, 140)}`);
+          }
+          const json = await res.json();
+          replyText = json?.choices?.[0]?.message?.content || '';
+        }
+
+        if (!replyText) {
+          throw new Error('AIから有効な応答テキストを取得できませんでした。');
+        }
+
+        metaEl.textContent = `モデル: ${usedModelLabel} ・ 対象期間: 直近${analysis.daysCount}日間`;
+        bodyEl.innerHTML = formatMarkdownSimple(replyText);
+        showToast('AIフィードバックを生成しました！', '✨');
+
+      } catch (err) {
+        metaEl.textContent = '通信または設定の確認が必要です';
+        bodyEl.innerHTML = `
+          <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-2">
+            <p class="font-bold">⚠️ 直接生成を実行できませんでした</p>
+            <p>${escapeHtml(err.message)}</p>
+            <p class="text-slate-600 pt-1">💡 ヒント：<strong>「📋 分析用プロンプトをコピー（APIキー不要）」</strong>ボタンを押すと、同じ集計データをGemini / ChatGPT / Claudeアプリにそのまま貼り付けて分析できます。</p>
+          </div>
+        `;
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+        document.getElementById('btn-run-ai-label').textContent = originalLabel;
+      }
+    }
+
+    function formatMarkdownSimple(text) {
+      const escaped = escapeHtml(text);
+      return escaped
+        .split('\n\n')
+        .map(block => {
+          const lines = block.split('\n').map(line => {
+            if (line.startsWith('### ')) return `<h4 class="font-bold text-slate-900 text-sm mt-2 mb-1">${line.slice(4)}</h4>`;
+            if (line.startsWith('## ')) return `<h3 class="font-bold text-indigo-950 text-sm sm:text-base mt-3 mb-1 border-b border-indigo-100 pb-1">${line.slice(3)}</h3>`;
+            if (line.startsWith('# ')) return `<h3 class="font-bold text-slate-900 text-base mt-3 mb-1">${line.slice(2)}</h3>`;
+            return line.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-slate-900">$1</strong>');
+          });
+          return `<div class="leading-relaxed">${lines.join('<br>')}</div>`;
+        })
+        .join('');
+    }
+
+    // --- Settings, Habit Modal & Reordering ---
+    function renderSettingsView() {
+      updateFileSyncStatusUI();
+      updateCloudSyncStatusUI();
+
+      // Populate Cloud Sync fields
+      document.getElementById('cloud-mode-select').value = cloudConfig.mode || 'gist';
+      document.getElementById('cfg-cloud-autosync').checked = cloudConfig.autoSync !== false;
+      document.getElementById('cfg-gist-token').value = cloudConfig.gistToken || '';
+      document.getElementById('cfg-gist-id').value = cloudConfig.gistId || '';
+      document.getElementById('cfg-rest-url').value = cloudConfig.restUrl || '';
+      document.getElementById('cfg-rest-secret').value = cloudConfig.restSecret || '';
+      const pubUrlEl = document.getElementById('cfg-published-url');
+      if (pubUrlEl) pubUrlEl.value = cloudConfig.publishedAppUrl || '';
+      updatePermanentBookmarkUrlUI();
+      handleCloudModeSelectChange();
+
+      // Populate Day Start Hour setting
+      const dHour = getDayStartHour();
+      const dayHourSelect = document.getElementById('cfg-day-start-hour');
+      if (dayHourSelect) dayHourSelect.value = String(dHour);
+      const dayPreviewEl = document.getElementById('day-start-hour-preview');
+      if (dayPreviewEl) {
+        dayPreviewEl.textContent = `現在の「今日」判定: ${formatDisplayDate(getTodayStr())}（毎日 ${dHour}:00 に日付切替）`;
+      }
+
+      const sorted = [...appData.habits].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const listEl = document.getElementById('settings-habits-list');
+
+      if (sorted.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">登録されている習慣がありません</p>`;
+      } else {
+        listEl.innerHTML = sorted.map((h, idx) => {
+          const cat = CATEGORIES[h.category] || CATEGORIES.life;
+          const weekdayText = (h.days?.length === 7)
+            ? '毎日'
+            : (h.days || []).map(d => WEEKDAY_NAMES[d]).join('・');
+          return `
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/90 flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs">${cat.icon}</span>
+                  <span class="text-xs sm:text-sm font-bold text-slate-900 truncate">${escapeHtml(h.title)}</span>
+                  <span class="text-[10px] text-slate-400">(${weekdayText})</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">✨ ${escapeHtml(h.idealGoal)} / 🌱 ${escapeHtml(h.minGoal)}</p>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button onclick="moveHabitOrder('${h.id}', -1)" ${idx === 0 ? 'disabled' : ''}
+                  class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 font-bold text-xs">↑</button>
+                <button onclick="moveHabitOrder('${h.id}', 1)" ${idx === sorted.length - 1 ? 'disabled' : ''}
+                  class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-600 disabled:opacity-30 font-bold text-xs">↓</button>
+                <button onclick="openHabitModal('${h.id}')"
+                  class="min-h-[32px] px-2.5 rounded-lg bg-white border border-slate-200 text-slate-700 text-xs font-semibold">編集</button>
+                <button onclick="confirmDeleteHabit('${h.id}')"
+                  class="min-h-[32px] px-2.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold">削除</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('cfg-gemini-key').value = aiConfig.geminiKey || '';
+      document.getElementById('cfg-gemini-model').value = aiConfig.geminiModel || 'gemini-2.5-flash';
+      document.getElementById('cfg-openai-key').value = aiConfig.openaiKey || '';
+      document.getElementById('cfg-openai-model').value = aiConfig.openaiModel || 'gpt-4o';
+      document.getElementById('cfg-claude-key').value = aiConfig.claudeKey || '';
+      document.getElementById('cfg-claude-model').value = aiConfig.claudeModel || 'claude-sonnet-4-5';
+      document.getElementById('cfg-custom-url').value = aiConfig.customUrl || '';
+      document.getElementById('cfg-custom-key').value = aiConfig.customKey || '';
+      document.getElementById('cfg-custom-model').value = aiConfig.customModel || '';
+    }
+
+    function handleDayStartHourChange() {
+      const sel = document.getElementById('cfg-day-start-hour');
+      if (!sel) return;
+      const newHour = parseInt(sel.value, 10);
+      if (isNaN(newHour) || newHour < 0 || newHour > 12) return;
+      appData.dayStartHour = newHour;
+      selectedDateStr = getTodayStr();
+      calendarSelectedDateStr = selectedDateStr;
+      const d = parseDateStr(selectedDateStr);
+      calendarYear = d.getFullYear();
+      calendarMonth = d.getMonth();
+      saveAppData(true);
+      refreshAllViews();
+      showToast(`🌙 日付の切り替え時刻を ${newHour}:00 に設定しました`, '✓');
+    }
+
+    function setModelPreset(inputId, modelName) {
+      document.getElementById(inputId).value = modelName;
+      showToast(`モデルを ${modelName} に設定しました`, '🤖');
+    }
+
+    function saveAiConfigFromUI() {
+      aiConfig.geminiKey = document.getElementById('cfg-gemini-key').value.trim();
+      aiConfig.geminiModel = document.getElementById('cfg-gemini-model').value.trim() || 'gemini-2.5-flash';
+      aiConfig.openaiKey = document.getElementById('cfg-openai-key').value.trim();
+      aiConfig.openaiModel = document.getElementById('cfg-openai-model').value.trim() || 'gpt-4o';
+      aiConfig.claudeKey = document.getElementById('cfg-claude-key').value.trim();
+      aiConfig.claudeModel = document.getElementById('cfg-claude-model').value.trim() || 'claude-sonnet-4-5';
+      aiConfig.customUrl = document.getElementById('cfg-custom-url').value.trim();
+      aiConfig.customKey = document.getElementById('cfg-custom-key').value.trim();
+      aiConfig.customModel = document.getElementById('cfg-custom-model').value.trim();
+      saveAiConfig();
+      showToast('AI設定を保存しました', '🔑');
+    }
+
+    function moveHabitOrder(habitId, direction) {
+      const sorted = [...appData.habits].sort((a, b) => (a.order || 0) - (b.order || 0));
+      const idx = sorted.findIndex(h => h.id === habitId);
+      const targetIdx = idx + direction;
+      if (idx < 0 || targetIdx < 0 || targetIdx >= sorted.length) return;
+
+      const temp = sorted[idx];
+      sorted[idx] = sorted[targetIdx];
+      sorted[targetIdx] = temp;
+
+      sorted.forEach((h, i) => { h.order = i + 1; });
+      appData.habits = sorted;
+      saveAppData(true);
+      refreshAllViews();
+    }
+
+    function confirmDeleteHabit(habitId) {
+      const habit = appData.habits.find(h => h.id === habitId);
+      if (!habit) return;
+      openConfirmModal(
+        '習慣の削除',
+        `「${habit.title}」を削除してもよろしいですか？`,
+        () => {
+          appData.habits = appData.habits.filter(h => h.id !== habitId);
+          if (!Array.isArray(appData.deletedHabitIds)) appData.deletedHabitIds = [];
+          if (!appData.deletedHabitIds.includes(habitId)) {
+            appData.deletedHabitIds.push(habitId);
+          }
+          saveAppData(true);
+          refreshAllViews();
+          showToast('習慣を削除しました', '🗑️');
+        }
+      );
+    }
+
+    function openHabitModal(habitId = null) {
+      const modal = document.getElementById('habit-modal');
+      const titleEl = document.getElementById('habit-modal-title');
+
+      if (habitId) {
+        const habit = appData.habits.find(h => h.id === habitId);
+        if (!habit) return;
+        titleEl.textContent = '習慣を編集';
+        document.getElementById('form-habit-id').value = habit.id;
+        document.getElementById('form-habit-title').value = habit.title;
+        document.getElementById('form-habit-category').value = habit.category;
+        document.getElementById('form-habit-ideal').value = habit.idealGoal;
+        document.getElementById('form-habit-min').value = habit.minGoal;
+        formSelectedWeekdays = new Set(habit.days || [0,1,2,3,4,5,6]);
+      } else {
+        titleEl.textContent = '新しい習慣を追加';
+        document.getElementById('form-habit-id').value = '';
+        document.getElementById('form-habit-title').value = '';
+        document.getElementById('form-habit-category').value = currentCategoryFilter !== 'all' ? currentCategoryFilter : 'study';
+        document.getElementById('form-habit-ideal').value = '';
+        document.getElementById('form-habit-min').value = '';
+        formSelectedWeekdays = new Set([0, 1, 2, 3, 4, 5, 6]);
+      }
+
+      updateWeekdayButtonsUI();
+      modal.classList.remove('hidden');
+      setTimeout(() => document.getElementById('form-habit-title').focus(), 50);
+    }
+
+    function closeHabitModal() {
+      document.getElementById('habit-modal').classList.add('hidden');
+    }
+
+    function toggleWeekdayBtn(dayIndex) {
+      if (formSelectedWeekdays.has(dayIndex)) {
+        if (formSelectedWeekdays.size > 1) {
+          formSelectedWeekdays.delete(dayIndex);
+        } else {
+          showToast('最低1つの曜日を選択してください', '⚠️');
+        }
+      } else {
+        formSelectedWeekdays.add(dayIndex);
+      }
+      updateWeekdayButtonsUI();
+    }
+
+    function selectAllWeekdaysInForm() {
+      formSelectedWeekdays = new Set([0, 1, 2, 3, 4, 5, 6]);
+      updateWeekdayButtonsUI();
+    }
+
+    function updateWeekdayButtonsUI() {
+      document.querySelectorAll('.weekday-btn').forEach(btn => {
+        const d = parseInt(btn.getAttribute('data-day'), 10);
+        if (formSelectedWeekdays.has(d)) {
+          btn.className = 'weekday-btn min-h-[42px] rounded-xl font-bold text-xs border bg-indigo-600 text-white border-indigo-600 shadow-2xs transition';
+        } else {
+          btn.className = 'weekday-btn min-h-[42px] rounded-xl font-bold text-xs border bg-slate-50 text-slate-400 border-slate-200 transition';
+        }
+      });
+    }
+
+    function saveHabitFromModal() {
+      const id = document.getElementById('form-habit-id').value;
+      const title = document.getElementById('form-habit-title').value.trim();
+      const category = document.getElementById('form-habit-category').value;
+      const idealGoal = document.getElementById('form-habit-ideal').value.trim();
+      const minGoal = document.getElementById('form-habit-min').value.trim();
+      const days = Array.from(formSelectedWeekdays).sort((a, b) => a - b);
+
+      if (!title || !idealGoal || !minGoal) {
+        showToast('習慣名・理想の目標・最低ラインをすべて入力してください', '⚠️');
+        return;
+      }
+
+      if (id) {
+        const idx = appData.habits.findIndex(h => h.id === id);
+        if (idx >= 0) {
+          appData.habits[idx] = {
+            ...appData.habits[idx],
+            title,
+            category,
+            days,
+            idealGoal,
+            minGoal
+          };
+        }
+        showToast('習慣を更新しました', '✓');
+      } else {
+        const newId = 'h_' + Date.now();
+        const maxOrder = appData.habits.reduce((m, h) => Math.max(m, h.order || 0), 0);
+        appData.habits.push({
+          id: newId,
+          title,
+          category,
+          days,
+          idealGoal,
+          minGoal,
+          order: maxOrder + 1
+        });
+        showToast('新しい習慣を追加しました', '🎉');
+      }
+
+      saveAppData(true);
+      closeHabitModal();
+      refreshAllViews();
+    }
+
+    // --- Backup & Restore ---
+    function getSafeExportPayload() {
+      return {
+        version: 2,
+        updatedAt: appData.updatedAt || Date.now(),
+        dayStartHour: getDayStartHour(),
+        deletedHabitIds: Array.isArray(appData.deletedHabitIds) ? appData.deletedHabitIds : [],
+        exportedAt: new Date().toISOString(),
+        habits: appData.habits,
+        logs: appData.logs
+      };
+    }
+
+    function copyBackupString() {
+      const jsonStr = JSON.stringify(getSafeExportPayload());
+      copyTextFallback(jsonStr, 'バックアップ文字列をコピーしました！');
+    }
+
+    function restoreFromTextString() {
+      const raw = document.getElementById('restore-text-input').value.trim();
+      if (!raw) {
+        showToast('バックアップ文字列を貼り付けてください', '⚠️');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+          throw new Error('Invalid format');
+        }
+        appData = {
+          updatedAt: Date.now(),
+          dayStartHour: typeof parsed.dayStartHour === 'number' ? parsed.dayStartHour : getDayStartHour(),
+          deletedHabitIds: Array.isArray(parsed.deletedHabitIds) ? parsed.deletedHabitIds : [],
+          habits: parsed.habits,
+          logs: parsed.logs
+        };
+        saveAppData(true);
+        document.getElementById('restore-text-input').value = '';
+        refreshAllViews();
+        showToast('バックアップ文字列からデータを復元しました！', '🎉');
+      } catch (e) {
+        showToast('文字列の形式が正しくありません', '⚠️');
+      }
+    }
+
+    function exportJsonFile() {
+      const dataStr = JSON.stringify(getSafeExportPayload(), null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `habit_backup_${getTodayStr()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSONバックアップを保存しました', '💾');
+    }
+
+    function importJsonFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.habits) || typeof parsed.logs !== 'object') {
+            throw new Error('Invalid schema');
+          }
+          appData = {
+            updatedAt: Date.now(),
+            dayStartHour: typeof parsed.dayStartHour === 'number' ? parsed.dayStartHour : getDayStartHour(),
+            deletedHabitIds: Array.isArray(parsed.deletedHabitIds) ? parsed.deletedHabitIds : [],
+            habits: parsed.habits,
+            logs: parsed.logs
+          };
+          saveAppData(true);
+          refreshAllViews();
+          showToast('JSONファイルからデータを復元しました！', '🎉');
+        } catch (err) {
+          showToast('JSONファイルの読み込みに失敗しました', '⚠️');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetSampleData() {
+      openConfirmModal(
+        '初期設定にリセット（カレンダー記録を全消去）',
+        'カレンダーの記録をすべて消去し、4つの習慣（スムージー・簿記3級・ウェイトトレーニング・楽器練習）の初期状態に戻しますか？（保存済みのAPIキーや同期設定は消えません）',
+        () => {
+          appData = createInitialSampleData();
+          saveAppData(true);
+          selectedDateStr = getTodayStr();
+          calendarSelectedDateStr = selectedDateStr;
+          refreshAllViews();
+          showToast('記録をクリアし初期状態にリセットしました', '🔄');
+        }
+      );
+    }
+
+    function escapeHtml(str) {
+      if (typeof str !== 'string') return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // --- Desktop Keyboard Shortcuts Handler ---
+    window.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveToLocalFileNow();
+        return;
+      }
+
+      const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+      if (activeTag === 'input' || activeTag === 'textarea' || activeTag === 'select') {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        closeHabitModal();
+        closeShortcutsModal();
+        closeConfirmModal();
+        closeIphonePairingModal();
+        return;
+      }
+
+      if (e.altKey && !e.ctrlKey && !e.metaKey) {
+        if (e.key === '1') { e.preventDefault(); switchTab('dashboard'); return; }
+        if (e.key === '2') { e.preventDefault(); switchTab('today'); return; }
+        if (e.key === '3') { e.preventDefault(); switchTab('calendar'); return; }
+        if (e.key === '4') { e.preventDefault(); switchTab('ai'); return; }
+        if (e.key === '5') { e.preventDefault(); switchTab('settings'); return; }
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (currentTab === 'dashboard' || currentTab === 'today') {
+        const codeMatch = e.code && e.code.match(/^Digit([1-9])$/);
+        if (codeMatch) {
+          const index = parseInt(codeMatch[1], 10) - 1;
+          const scheduled = getScheduledHabitsForDate(selectedDateStr);
+          if (scheduled[index]) {
+            e.preventDefault();
+            const targetStatus = e.shiftKey ? 'min' : 'ideal';
+            toggleHabitStatus(selectedDateStr, scheduled[index].id, targetStatus);
+          }
+          return;
+        }
+      }
+
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'h') {
+        e.preventDefault();
+        shiftSelectedDate(-1);
+      } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'l') {
+        e.preventDefault();
+        shiftSelectedDate(1);
+      } else if (e.key.toLowerCase() === 't') {
+        e.preventDefault();
+        jumpToToday();
+      } else if (e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        syncNowWithCloud(false);
+      } else if (e.key.toLowerCase() === 'n') {
+        e.preventDefault();
+        openHabitModal();
+      } else if (e.key.toLowerCase() === 'm') {
+        e.preventDefault();
+        toggleCompactMode();
+      } else if (e.key === '?') {
+        e.preventDefault();
+        openShortcutsModal();
+      }
+    });
+
+    // Auto-pull latest data when returning to the app on iPhone or Desktop
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && cloudConfig.autoSync && isCloudConfigured()) {
+        syncNowWithCloud(true);
+      }
+    });
+
+    // Register Service Worker for PWA (when served over HTTP/HTTPS)
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    // --- Initialize on Load ---
+    window.onload = async function () {
+      // Request persistent storage so iOS Safari / Desktop browsers don't evict habit data
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      loadAllData();
+      selectedDateStr = getTodayStr();
+      calendarSelectedDateStr = selectedDateStr;
+      const logicalNow = parseDateStr(selectedDateStr);
+      calendarYear = logicalNow.getFullYear();
+      calendarMonth = logicalNow.getMonth();
+      document.getElementById('ai-provider-select').value = aiConfig.selectedProvider || 'gemini';
+      updateFileSyncStatusUI();
+      updateCloudSyncStatusUI();
+      renderCategoryFilterBar();
+
+      // Default to 'today' view on mobile/iPhone screens, 'dashboard' split view on desktop screens
+      const defaultView = window.innerWidth < 1024 ? 'today' : 'dashboard';
+      switchTab(defaultView);
+
+      // Recover data/credentials automatically from IndexedDB, CacheStorage, or PC hard drive if localStorage was cleared
+      await recoverFromPersistentVaultAndPcDisk();
+
+      // Perform initial background cloud & local server sync automatically
+      if (cloudConfig.autoSync && isCloudConfigured()) {
+        await syncNowWithCloud(true);
+      }
+
+      // Live poll every 4 seconds while visible so habits/checks added on PC reflect on iPhone automatically
+      setInterval(() => {
+        if (document.visibilityState === 'visible' && cloudConfig.autoSync && isCloudConfigured()) {
+          syncNowWithCloud(true);
+        }
+      }, 4000);
+    };
+  </script>
+</body>
+</html>
